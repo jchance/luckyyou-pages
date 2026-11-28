@@ -133,7 +133,7 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    width: min(1280px, 100% - 2 * var(--gutter));
+    width: min(var(--wrap), 100% - 2 * var(--gutter));
     margin-inline: auto;
     min-height: 84px;
   }
