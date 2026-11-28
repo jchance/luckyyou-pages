@@ -7,13 +7,15 @@ const page = (await getEntry('pages', 'home'))!.data;
 const site = (await getEntry('settings', 'site'))!.data;
 const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
 
-// The wall of work: two recent pieces from each artist, alternating so neighbors differ.
-const perArtist = 2;
-const wall = Array.from({ length: perArtist }, (_, round) =>
+// The wall of work: 12 pieces (a full 4×3 or 3×4 grid), taking each artist's first
+// gallery images in turns so neighboring tiles are by different artists.
+const wallSize = 12;
+const rounds = Math.ceil(wallSize / Math.max(artists.length, 1)) + 1;
+const wall = Array.from({ length: rounds }, (_, round) =>
   artists
     .filter((a) => a.data.gallery[round])
     .map((a) => ({ src: a.data.gallery[round], artist: a })),
-).flat().slice(0, 12);
+).flat().slice(0, wallSize);
 ---
 
 <Base title={page.title} description={page.description}>
@@ -44,7 +46,7 @@ const wall = Array.from({ length: perArtist }, (_, round) =>
   <section class="artists" aria-labelledby="artists-title">
     <div class="wrap">
       <h2 id="artists-title">Find your artist</h2>
-      <ul class="roster">
+      <ul class="roster" style={`--count: ${Math.min(artists.length, 6)}`}>
         {
           artists.map((a) => (
             <li>
@@ -185,7 +187,7 @@ const wall = Array.from({ length: perArtist }, (_, round) =>
   }
   @media (min-width: 1000px) {
     .roster {
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(var(--count, 6), 1fr);
     }
   }
   .roster a {

@@ -128,7 +128,7 @@ const map = 'https://www.google.com/maps?output=embed&q=' + encodeURIComponent(s
       window.location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     });
   }
-  // Preselect the artist from ?artist=Name (used by the piercer's Book Appt button).
+  // Preselect the artist from ?artist=Name (used by Book buttons for artists without their own booking link).
   const artist = new URLSearchParams(location.search).get('artist');
   const select = document.querySelector<HTMLSelectElement>('select[name=artist]');
   if (artist && select) select.value = artist;
