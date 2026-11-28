@@ -11,7 +11,7 @@ photo: /images/artists/sam/photo.jpg
 portrait: /images/artists/sam/portrait.jpg
 links:
   - https://www.instagram.com/2.can.sam/
-  - https://www.tiktok.com/@2.can.sam
+  - https://www.tiktok.com/@2cantat2
 booking_url: https://venue.ink/@2.can.sam
 gallery:
   - /images/artists/sam/sam-001.jpg

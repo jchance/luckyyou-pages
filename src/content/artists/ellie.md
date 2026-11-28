@@ -12,7 +12,8 @@ photo: /images/artists/ellie/photo.jpg
 portrait: /images/artists/ellie/portrait.jpg
 links:
   - https://www.instagram.com/xtoughtittytattoox/
-  - https://www.tiktok.com/@xtoughtittytattoox
+  - https://www.tiktok.com/@toughtittytattoo
+  - https://www.threads.net/@xtoughtittytattoox
 booking_url: https://venue.ink/@xtoughtittytattoox
 gallery:
   - /images/artists/ellie/ellie-001.jpg
