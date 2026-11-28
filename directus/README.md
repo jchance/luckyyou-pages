@@ -23,9 +23,15 @@ Start and stop Directus:
     docker compose -f directus/docker-compose.yml up -d
     docker compose -f directus/docker-compose.yml down
 
-Check the permissions (makes small changes and undoes them):
+Check everything on a throwaway copy (rebuilds from scratch on port 8056, runs every check,
+then deletes the copy; your Directus isn't touched):
 
-    node directus/verify.mjs
+    bash directus/test-on-copy.sh
+
+Apply admin settings (checks, preview links, list views, branding) to your Directus. It only
+changes settings, never content:
+
+    node directus/admin-settings.mjs
 
 Rebuild from scratch (wipes anything changed by hand in Directus):
 
@@ -43,13 +49,22 @@ content from Directus instead of `src/content`. The dev server checks Directus's
 every two seconds and reloads after any save. Without that setting, the site builds from the
 Markdown files as before.
 
+The eye icon on an artist, event or page opens the real page beside the form. Draft artists and
+events show there (and at their own address) with a red Draft banner, but stay out of lists and
+menus; a real build leaves them out. Pages have no drafts: edits go live when saved.
+
 ## Extensions (`directus/extensions`)
 
 - `luckyyou-signin-link`: makes a set-password link for an owner to text to an artist, since
-  Directus only emails them. It copies how Directus 12.6 builds reset links, so retest with
-  `verify.mjs` after upgrading Directus.
-- `luckyyou-signin-link-button`: the "Get sign-in link" button on a login's page.
-- `luckyyou-guard`: stops artists commenting or adding photos to someone else's gallery.
+  Directus only emails them. It copies how Directus 12.6 builds reset links, so run
+  `test-on-copy.sh` after upgrading Directus.
+- `luckyyou-signin-link-button`: the "Get sign-in link" button on a login's page. It also
+  trims the login page for owners, starts phones with the side menus closed, and adds the
+  home screen icon.
+- `luckyyou-guard`: stops artists commenting or adding photos to someone else's gallery,
+  checks social account links, and opens a new artist's login on their profile.
+- `luckyyou-shrink-photos`: shrinks uploaded photos to 2,400px on the long side and drops
+  their hidden photo details (EXIF).
 
 ## License
 

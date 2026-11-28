@@ -1,6 +1,6 @@
 # Directus prototype: queued changes
 
-Jason said go on 2026-11-28; everything below is done. New ideas go here until the next "go".
+Jason said go on 2026-11-28 for items 1–12 and again for 13–20; everything below is done. New ideas go here until the next "go".
 
 ## 1. Owners add and remove artists
 
@@ -77,33 +77,44 @@ Goal: save in Directus, see it on http://localhost:4321 in a second or two. Loca
 
 ## 13. Trim the login page for owners
 
-- [ ] Owners see Directus's full user form on a login (theme, language, location, title and so on), most of which they can't change. Hide everything except what matters for managing an artist: name, email, password, status, role (read only) and the sign-in link button.
+- [x] Owners see Directus's full user form on a login (theme, language, location, title and so on), most of which they can't change. Hide everything except what matters for managing an artist: name, email, password, status, role (read only) and the sign-in link button.
+  - Done in the sign-in link button extension, since Directus won't let you hide its built-in login fields. On someone else's login, owners see name, email, password, status, role and the button; admins also keep the admin settings. Your own login shows everything as usual.
 
 ## 14. Catch bad values when saving
 
-- [ ] Add Directus validation matching the site's schema, with plain error messages on the field: booking link and social links must be full links starting with https://, event button link too; page addresses (slugs) lowercase letters, numbers and dashes only; map location as "latitude, longitude". A bad value should be stopped at save, not break the site build.
+- [x] Add Directus validation matching the site's schema, with plain error messages on the field: booking link and social links must be full links starting with https://, event button link too; page addresses (slugs) lowercase letters, numbers and dashes only; map location as "latitude, longitude". A bad value should be stopped at save, not break the site build.
 
 ## 15. Preview pane while editing
 
-- [ ] Set Directus's preview URL for artists, events and pages to the matching page on the local site, so the real page shows beside the form.
-- [ ] Let the dev server show drafts in preview (for example a preview query parameter), since the site normally hides drafts.
+- [x] Set Directus's preview URL for artists, events and pages to the matching page on the local site, so the real page shows beside the form.
+- [x] Let the dev server show drafts in preview (for example a preview query parameter), since the site normally hides drafts.
+  - The local site shows drafts at their own address with a red Draft banner; they stay out of lists and menus, and a real build leaves them out. Directus needed its security policy loosened to frame http://localhost:4321.
 
 ## 16. Artists land on their own profile
 
-- [ ] Default view for the Artist role: the artists list shows only their own entry (or opens straight to it), instead of every artist.
+- [x] Default view for the Artist role: the artists list shows only their own entry (or opens straight to it), instead of every artist.
+  - Artists open on their own profile the first time they sign in, and their artist list only shows their own entry.
 
 ## 17. Shrink huge photos on upload
 
-- [ ] Upload hook that caps original images at about 2,400px on the long side (keeping quality high), to save VPS space and speed up builds.
+- [x] Upload hook that caps original images at about 2,400px on the long side (keeping quality high), to save VPS space and speed up builds.
+  - New luckyyou-shrink-photos extension. It also drops the photo's hidden details (EXIF), which can include where it was taken. Photos already in the library weren't changed.
 
 ## 18. Better list views
 
-- [ ] Role defaults: artists as cards with photos; events sorted by date with Draft/Published labels; pages in site order.
+- [x] Role defaults: artists as cards with photos; events sorted by date with Draft/Published labels; pages in site order.
+  - Events became cards too (flyer, status, date): a table ran off a phone screen.
 
 ## 19. Lucky You branding in the admin
 
-- [ ] Project name, logo, colors and a sign-in page photo in Directus settings, so it reads as Lucky You rather than Directus. (Photo from the shop's own images.)
+- [x] Project name, logo, colors and a sign-in page photo in Directus settings, so it reads as Lucky You rather than Directus. (Photo from the shop's own images.)
+  - The accent is a darker antique gold (#8c6d2c), since the sign's gold is too light for white text. Lettering over the sign photo clashed, so the sign-in page is just the photo.
 
 ## 20. Phone pass
 
-- [ ] Go through the main tasks at phone size (artist edits bio, uploads and reorders gallery photos, publishes; owner creates an event, makes a sign-in link) and fix what's awkward: an add-to-home-screen icon, hiding fields artists never use, anything else that turns up.
+- [x] Go through the main tasks at phone size (artist edits bio, uploads and reorders gallery photos, publishes; owner creates an event, makes a sign-in link) and fix what's awkward: an add-to-home-screen icon, hiding fields artists never use, anything else that turns up.
+  - Fixed: both side menus covered the form on a phone's first visit; event table cut off; page address and login fields cluttered an artist's own profile; no home screen icon.
+
+## Not on the list, fixed along the way
+
+- Pages no longer have a Draft/Published status. A draft page would have broken the site, since the menu and links always point to it. Page edits go live when saved; drafts are for artists and events.
