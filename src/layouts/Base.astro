@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import Social from '../components/Social.astro';
+import Clover from '../components/Clover.astro';
 import Contact from '../components/Contact.astro';
 import { url, absolute } from '../lib/url';
 import '../styles/global.css';
@@ -35,7 +36,10 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href={url('/favicon.png')} type="image/png" />
+    <link rel="icon" href={url('/favicon.ico')} sizes="32x32" />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+    <link rel="manifest" href={url('/site.webmanifest')} />
     <meta name="theme-color" content="#1c1912" />
 
     <meta property="og:type" content="website" />
@@ -63,7 +67,8 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
     <header class="site-header">
       <div class="bar">
         <a class="logo" href={url('/')} aria-label={`${site.name} home`}>
-          <img src={url(site.logo)} alt="" width="176" height="92" />
+          <Clover size={56} class="logo-clover" />
+          <img src={url(site.logo)} alt="" width="138" height="46" />
         </a>
         <details class="menu">
           <summary aria-label="Menu"><span></span><span></span><span></span></summary>
@@ -134,8 +139,21 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
     margin-inline: auto;
     min-height: 84px;
   }
+  /* Logo lockup: the sign's clover to the left of the wordmark */
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+  }
+  .logo :global(.logo-clover) {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    color: var(--green);
+  }
   .logo img {
-    width: 150px;
+    width: 122px;
     height: auto;
   }
   .menu summary {
@@ -206,8 +224,12 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
   }
 
   @media (min-width: 960px) {
+    .logo :global(.logo-clover) {
+      width: 56px;
+      height: 56px;
+    }
     .logo img {
-      width: 176px;
+      width: 150px;
     }
     .menu summary {
       display: none;
