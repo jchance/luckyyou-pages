@@ -1,6 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Social from '../components/Social.astro';
 import { url } from '../lib/url';
 
 const entry = (await getEntry('pages', 'events'))!;
@@ -13,6 +14,8 @@ const { Content } = await render(entry);
     <div>
       <h1>{page.heading}</h1>
       <div class="prose"><Content /></div>
+      <p class="follow">Follow the shop for event news:</p>
+      <Social size={24} />
     </div>
     {page.image && <img src={url(page.image)} alt="" loading="lazy" />}
   </div>
@@ -21,19 +24,31 @@ const { Content } = await render(entry);
 <style>
   .layout {
     display: grid;
-    gap: 2rem;
-    padding: 3rem 0 4rem;
+    gap: 2.5rem;
+    padding: clamp(2.5rem, 6vw, 4.5rem) 0;
     align-items: center;
   }
   h1 {
-    font-size: clamp(2rem, 5vw, 3rem);
+    font-size: var(--step-5);
   }
   .prose {
-    font-size: 1.1rem;
+    font-size: var(--step-2);
+    line-height: 1.4;
+    margin-bottom: 2rem;
   }
-  @media (min-width: 760px) {
+  .follow {
+    color: var(--bone-dim);
+    margin-bottom: 0.25rem;
+  }
+  img {
+    width: 100%;
+    outline: 1px solid var(--rule);
+    outline-offset: 6px;
+  }
+  @media (min-width: 800px) {
     .layout {
       grid-template-columns: 1fr 1fr;
+      gap: 4rem;
     }
   }
 </style>

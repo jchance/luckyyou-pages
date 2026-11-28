@@ -15,9 +15,10 @@ const map = 'https://www.google.com/maps?output=embed&q=' + encodeURIComponent(s
   <div class="wrap layout">
     <aside class="details">
       <h1>{page.heading}</h1>
+      <p class="lead">Tell us what you have in mind and we'll get back to you to set up a time.</p>
       <p>{site.address_line1}<br />{site.address_line2}</p>
       <p><a href={tel}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
-      <Social size={24} />
+      <Social size={22} />
       <iframe title={`Map to ${site.name}`} src={map} loading="lazy"></iframe>
     </aside>
 
@@ -29,80 +30,81 @@ const map = 'https://www.google.com/maps?output=embed&q=' + encodeURIComponent(s
       data-mailto={endpoint ? undefined : site.email}
     >
       <fieldset>
-        <legend>Contact Info</legend>
-        <label>Full Name* <input name="name" required autocomplete="name" /></label>
-        <label>Email* <input name="email" type="email" required autocomplete="email" /></label>
-        <label>Phone* <input name="phone" type="tel" required autocomplete="tel" /></label>
-        <label class="check"><input name="adult" type="checkbox" value="Yes" required /> Are you 18+?*</label>
+        <legend>About you</legend>
+        <label>Full name* <input name="name" required autocomplete="name" /></label>
+        <div class="two">
+          <label>Email* <input name="email" type="email" required autocomplete="email" /></label>
+          <label>Phone* <input name="phone" type="tel" required autocomplete="tel" /></label>
+        </div>
+        <label class="check"><input name="adult" type="checkbox" value="Yes" required /> I'm 18 or older*</label>
       </fieldset>
 
       <fieldset>
-        <legend>Tattoo/Piercing Basics</legend>
-        <label>Placement on Body <input name="placement" /></label>
+        <legend>Your tattoo or piercing</legend>
+        <div class="two">
+          <label>
+            Preferred artist
+            <select name="artist">
+              <option value="">Choose one</option>
+              {artists.map((a) => <option value={a.data.short_name}>{a.data.short_name}{a.data.role === 'Piercer' ? ' (piercer)' : ''}</option>)}
+              <option>No preference</option>
+            </select>
+          </label>
+          <label>Placement on body <input name="placement" /></label>
+        </div>
         <label>
-          Approximate Size (tattoos only)
+          Approximate size (tattoos only)
           <select name="size"><option value="">Choose one</option>{page.sizes.map((s) => <option>{s}</option>)}</select>
         </label>
-        <label>
-          Preferred Artist
-          <select name="artist">
-            <option value="">Choose one</option>
-            {artists.map((a) => <option value={a.data.short_name}>{a.data.short_name}{a.data.role === 'Piercer' ? ' (piercer)' : ''}</option>)}
-            <option>No preference</option>
-          </select>
-        </label>
-      </fieldset>
-
-      <fieldset>
-        <legend>Design Details (Tattoos Only)</legend>
-        <label>Brief Description of Your Tattoo Idea <textarea name="idea" rows="4"></textarea></label>
+        <label>Describe your idea <textarea name="idea" rows="4"></textarea></label>
         {
           endpoint ? (
-            <label>Reference Images <input name="reference" type="file" accept="image/*" multiple /></label>
+            <label>Reference images <input name="reference" type="file" accept="image/*" multiple /></label>
           ) : (
             <p class="hint">Have reference images? Attach them to the email this form opens.</p>
           )
         }
-        <div class="radios" role="radiogroup" aria-label="Black & Grey or Color?">
-          <span>Black &amp; Grey or Color?</span>
-          <label class="check"><input type="radio" name="color" value="Black & Grey" /> Black &amp; Grey</label>
-          <label class="check"><input type="radio" name="color" value="Color" /> Color</label>
-        </div>
-        <div class="radios" role="radiogroup" aria-label="Is this a cover-up or rework?">
-          <span>Is this a cover-up or rework?</span>
-          <label class="check"><input type="radio" name="coverup" value="Yes" /> Yes</label>
-          <label class="check"><input type="radio" name="coverup" value="No" /> No</label>
-        </div>
+        <fieldset class="radios">
+          <legend>Black and grey, or color?</legend>
+          <div class="options">
+            <label class="check"><input type="radio" name="color" value="Black & Grey" /> Black and grey</label>
+            <label class="check"><input type="radio" name="color" value="Color" /> Color</label>
+          </div>
+        </fieldset>
+        <fieldset class="radios">
+          <legend>Is this a cover-up or rework?</legend>
+          <div class="options">
+            <label class="check"><input type="radio" name="coverup" value="Yes" /> Yes</label>
+            <label class="check"><input type="radio" name="coverup" value="No" /> No</label>
+          </div>
+        </fieldset>
       </fieldset>
 
       <fieldset>
-        <legend>Scheduling</legend>
-        <label>
-          Preferred Days*
-          <select name="days" required><option value="">Choose one</option>{page.days.map((s) => <option>{s}</option>)}</select>
-        </label>
-        <label>
-          Ideal Timeline
-          <select name="timeline"><option value="">Choose one</option>{page.timelines.map((s) => <option>{s}</option>)}</select>
-        </label>
-      </fieldset>
-
-      <fieldset>
-        <legend>Final Info</legend>
-        <div class="radios" role="radiogroup" aria-label="Budget Range">
-          <span>Budget Range</span>
-          {page.budgets.map((b) => <label class="check"><input type="radio" name="budget" value={b} /> {b}</label>)}
+        <legend>Timing and budget</legend>
+        <div class="two">
+          <label>
+            Preferred days*
+            <select name="days" required><option value="">Choose one</option>{page.days.map((s) => <option>{s}</option>)}</select>
+          </label>
+          <label>
+            Ideal timeline
+            <select name="timeline"><option value="">Choose one</option>{page.timelines.map((s) => <option>{s}</option>)}</select>
+          </label>
         </div>
-        <label>Additional Notes <input name="notes" /></label>
+        <fieldset class="radios">
+          <legend>Budget range</legend>
+          <div class="options">
+            {page.budgets.map((b) => <label class="check"><input type="radio" name="budget" value={b} /> {b}</label>)}
+          </div>
+        </fieldset>
+        <label>Anything else we should know? <textarea name="notes" rows="2"></textarea></label>
       </fieldset>
 
-      <fieldset>
-        <legend>Consent + Submit</legend>
-        <label class="check"><input type="checkbox" name="consent" value="Yes" required /> {page.consent}*</label>
-      </fieldset>
+      <label class="check"><input type="checkbox" name="consent" value="Yes" required /> {page.consent}*</label>
 
-      <button class="btn btn-green" type="submit">Submit</button>
-      {!endpoint && <p class="hint">This opens your email app with your request filled in, addressed to {site.email}.</p>}
+      <button class="btn btn-gold submit" type="submit">{endpoint ? 'Send booking request' : 'Open email with my request'}</button>
+      {!endpoint && <p class="hint">Your email app opens with your answers filled in, addressed to {site.email}. Press send there to finish.</p>}
     </form>
   </div>
 </Base>
@@ -136,83 +138,124 @@ const map = 'https://www.google.com/maps?output=embed&q=' + encodeURIComponent(s
   .layout {
     display: grid;
     gap: 3rem;
-    padding: 3rem 0 4rem;
+    padding: clamp(2.5rem, 6vw, 4.5rem) 0 4rem;
   }
   .details h1 {
-    font-size: clamp(2rem, 5vw, 2.6rem);
-    text-transform: uppercase;
+    font-size: var(--step-5);
+  }
+  .details .lead {
+    font-size: var(--step-1);
+    max-width: 32ch;
   }
   .details iframe {
     width: 100%;
-    height: 260px;
+    height: 240px;
     border: 0;
     margin-top: 1.5rem;
+    filter: grayscale(1) brightness(0.85);
   }
   .form {
-    background: var(--brown-2);
-    padding: 1.5rem;
+    background: var(--ink-2);
+    border: 1px solid var(--rule);
+    padding: clamp(1.25rem, 3vw, 2.25rem);
   }
   fieldset {
     border: 0;
-    border-top: 1px solid var(--line);
-    padding: 1rem 0 0.5rem;
-    margin: 0 0 1rem;
+    padding: 0;
+    margin: 0 0 2rem;
   }
   legend {
-    font-family: var(--serif);
-    font-size: 1.15rem;
-    padding-right: 0.75rem;
+    font-family: var(--display);
+    font-size: var(--step-2);
+    color: var(--gold);
+    padding: 0;
+    margin-bottom: 1rem;
   }
   label {
     display: block;
-    margin-bottom: 1rem;
-    font-size: 0.9rem;
+    margin-bottom: 1.1rem;
+    font-weight: 600;
+    font-size: 0.95rem;
   }
   input:not([type='checkbox'], [type='radio']),
   select,
   textarea {
     display: block;
     width: 100%;
-    margin-top: 0.35rem;
-    padding: 0.65rem 0.75rem;
+    margin-top: 0.4rem;
+    padding: 0.7rem 0.8rem;
     font: inherit;
-    color: var(--black);
-    background: var(--cream);
-    border: 1px solid transparent;
+    font-weight: 400;
+    color: var(--bone);
+    background: var(--ink);
+    border: 1px solid var(--gold-lo);
+    border-radius: 2px;
+  }
+  select {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 55%, calc(100% - 12px) 55%;
+    background-size: 6px 6px;
+    background-repeat: no-repeat;
   }
   input:focus,
   select:focus,
   textarea:focus {
-    outline: 2px solid var(--green);
-    outline-offset: 1px;
+    border-color: var(--gold);
+  }
+  .two {
+    display: grid;
+    gap: 0 1rem;
+  }
+  @media (min-width: 600px) {
+    .two {
+      grid-template-columns: 1fr 1fr;
+    }
   }
   .check {
     display: flex;
-    gap: 0.6rem;
+    gap: 0.65rem;
     align-items: flex-start;
+    font-weight: 400;
   }
   .check input {
-    margin-top: 0.3rem;
-    accent-color: var(--green);
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.2rem;
+    flex: none;
+    accent-color: var(--gold);
   }
   .radios {
-    margin-bottom: 1rem;
-    font-size: 0.9rem;
+    border: 0;
+    padding: 0;
+    margin: 0 0 1.25rem;
   }
-  .radios > span {
-    display: block;
-    margin-bottom: 0.4rem;
+  .radios legend {
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--bone);
+    margin-bottom: 0.5rem;
+  }
+  .radios .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
   }
   .radios .check {
-    margin-bottom: 0.35rem;
+    margin: 0;
   }
   .hint {
-    font-size: 0.85rem;
-    opacity: 0.8;
+    font-size: 0.9rem;
+    color: var(--bone-dim);
   }
-  @media (min-width: 900px) {
+  .submit {
+    width: 100%;
+  }
+  @media (min-width: 960px) {
     .layout {
-      grid-template-columns: 1fr 1.6fr;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 4rem;
     }
     .details {
       position: sticky;

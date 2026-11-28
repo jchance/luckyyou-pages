@@ -9,38 +9,47 @@ const page = (await getEntry('pages', 'shop'))!.data;
 
 <Base title={page.title} description={page.description}>
   <section class="wrap head">
+    <div>
+      <h1>{page.heading ?? page.title}</h1>
+      <p class="intro">{page.intro}</p>
+    </div>
     {page.image && <img src={url(page.image)} alt="The lit Lucky You Tattoo Emporium sign over the shop door" />}
-    <p class="intro">{page.intro}</p>
   </section>
-  <div class="wrap gallery-wrap">
-    <Gallery images={page.gallery} label="The shop" />
-  </div>
+  <section class="wrap photos" aria-label="Photos of the shop">
+    <Gallery images={page.gallery} label="The shop" alt="Photo of the shop" />
+  </section>
 </Base>
 
 <style>
   .head {
     display: grid;
     gap: 2rem;
-    align-items: center;
-    padding: 3rem 0 2.5rem;
+    align-items: end;
+    padding: clamp(2.5rem, 6vw, 4.5rem) 0 2.5rem;
+  }
+  h1 {
+    font-size: var(--step-5);
+  }
+  .intro {
+    font-size: var(--step-2);
+    line-height: 1.4;
+    max-width: 24ch;
+    margin: 0;
   }
   .head img {
     width: 100%;
-    max-height: 520px;
+    max-height: 460px;
     object-fit: cover;
+    outline: 1px solid var(--rule);
+    outline-offset: 6px;
   }
-  .intro {
-    font-family: var(--serif);
-    font-size: clamp(1.4rem, 3vw, 2rem);
-    line-height: 1.35;
-    margin: 0;
-  }
-  .gallery-wrap {
+  .photos {
     padding-bottom: 3rem;
   }
-  @media (min-width: 760px) {
+  @media (min-width: 800px) {
     .head {
       grid-template-columns: 1fr 1fr;
+      gap: 3rem;
     }
   }
 </style>
