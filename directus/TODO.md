@@ -33,3 +33,7 @@ Artists don't use email, so owners need a link they can text.
 - [ ] Sam can make a sign-in link for Kyleigh but not for Ellie; Kyleigh can't make one at all.
 - [ ] A used sign-in link stops working.
 - [ ] Kyleigh can't add a photo to Sam's gallery.
+
+## 5. Turn off the AI Assistant
+
+- [ ] `AI_ENABLED=false` in docker-compose.yml. (Already applied early by mistake in commit 1d889d8; keep it or revert it, Jason's call.)
