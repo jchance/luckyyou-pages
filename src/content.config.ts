@@ -30,7 +30,6 @@ const settings = defineCollection({
     instagram: optional(link),
     facebook: optional(link),
     tiktok: optional(link),
-    booking_form_endpoint: optional(z.string()),
     credit: optional(z.string()),
   }),
 });
@@ -53,12 +52,6 @@ const pages = defineCollection({
         note: optional(z.string()),
       }),
     ),
-    // Booking form choices
-    sizes: list(z.string()),
-    days: list(z.string()),
-    timelines: list(z.string()),
-    budgets: list(z.string()),
-    consent: optional(z.string()),
   }),
 });
 

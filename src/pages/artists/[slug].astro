@@ -16,7 +16,9 @@ const { artist, next } = Astro.props;
 const a = artist.data;
 const { Content } = await render(artist);
 const external = Boolean(a.booking_url);
-const booking = a.booking_url || `/book/?artist=${encodeURIComponent(a.short_name)}`;
+// Each artist books through their own page (usually venue.ink). Without one, send people
+// to the booking page, which tells them to call or email the shop.
+const booking = a.booking_url || '/book/';
 const handle = a.instagram?.match(/instagram\.com\/([^/?#]+)/)?.[1];
 ---
 

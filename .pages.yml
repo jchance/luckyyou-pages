@@ -57,7 +57,7 @@ content:
         type: string
       - name: booking_url
         label: Booking link
-        description: Optional. Leave empty to send people to the site's booking form.
+        description: The artist's venue.ink booking page (or another booking link). If empty, the booking page tells people to call or email the shop.
         type: string
       - name: gallery
         label: Gallery
@@ -146,11 +146,7 @@ content:
           - { name: title, type: string, required: true }
           - { name: description, label: Search description, type: text }
           - { name: heading, type: string }
-          - { name: sizes, label: Size choices, type: string, list: true }
-          - { name: days, label: Preferred day choices, type: string, list: true }
-          - { name: timelines, label: Timeline choices, type: string, list: true }
-          - { name: budgets, label: Budget choices, type: string, list: true }
-          - { name: consent, label: Deposit consent text, type: text }
+          - { name: intro, type: text, description: Shown above the list of artists and their booking links. }
 
   - name: settings
     label: Shop info
@@ -176,8 +172,4 @@ content:
       - { name: instagram, type: string }
       - { name: facebook, type: string }
       - { name: tiktok, label: TikTok, type: string }
-      - name: booking_form_endpoint
-        label: Booking form endpoint
-        description: A form service URL (such as Formspree) that receives booking requests. Leave empty to have the form open the visitor's email app instead.
-        type: string
       - { name: credit, label: Footer credit, type: string }
