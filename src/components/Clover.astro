@@ -1,16 +1,36 @@
 ---
 // The four-leaf clover from the shop's sign. Decorative.
-import { CLOVER_DETAIL, CLOVER_SIMPLE, CLOVER_TRANSFORM, CLOVER_VIEWBOX } from '../lib/clover';
+import {
+  CLOVER_DETAIL,
+  CLOVER_OUTLINE,
+  CLOVER_OUTLINE_STROKE,
+  CLOVER_OUTLINE_VIEWBOX,
+  CLOVER_SIMPLE,
+  CLOVER_TRANSFORM,
+  CLOVER_VIEWBOX,
+} from '../lib/clover';
 
 interface Props {
   size?: number;
-  /** Show the starburst veins. Best at 40px and up. */
+  /** Show the starburst veins on the filled clover. Best at 40px and up. */
   detail?: boolean;
+  /** Draw it as outlines, the way the sign does. Best at 40px and up. */
+  outline?: boolean;
   class?: string;
 }
-const { size = 22, detail = size >= 40, class: className } = Astro.props;
+const { size = 22, detail = size >= 40, outline = false, class: className } = Astro.props;
 ---
 
-<svg class={className} width={size} height={size} viewBox={CLOVER_VIEWBOX} fill="currentColor" aria-hidden="true">
-  <path transform={CLOVER_TRANSFORM} d={detail ? CLOVER_DETAIL : CLOVER_SIMPLE}></path>
-</svg>
+{
+  outline ? (
+    <svg class={className} width={size} height={size} viewBox={CLOVER_OUTLINE_VIEWBOX} aria-hidden="true">
+      <g fill="currentColor" stroke="currentColor" stroke-width={CLOVER_OUTLINE_STROKE} stroke-linejoin="round">
+        {CLOVER_OUTLINE.map((d) => <path d={d} />)}
+      </g>
+    </svg>
+  ) : (
+    <svg class={className} width={size} height={size} viewBox={CLOVER_VIEWBOX} fill="currentColor" aria-hidden="true">
+      <path transform={CLOVER_TRANSFORM} d={detail ? CLOVER_DETAIL : CLOVER_SIMPLE} />
+    </svg>
+  )
+}

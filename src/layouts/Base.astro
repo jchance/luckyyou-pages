@@ -22,7 +22,7 @@ const { title, description = site.description, contact = true, shareImage } = As
 const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const ogImage = absolute(shareImage?.src ?? '/images/site/og-image.jpg', Astro.site);
-const ogAlt = shareImage?.alt ?? `${site.name} logo: a green four-leaf clover beside gold lettering on black`;
+const ogAlt = shareImage?.alt ?? `${site.name} logo: a gold four-leaf clover outline beside gold lettering on black`;
 const path = Astro.url.pathname.replace(/\/$/, '');
 const current = (href: string) => (path === url(href).replace(/\/$/, '') ? 'page' : undefined);
 const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/, ''));
@@ -67,7 +67,7 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
     <header class="site-header">
       <div class="bar">
         <a class="logo" href={url('/')} aria-label={`${site.name} home`}>
-          <Clover size={56} class="logo-clover" />
+          <Clover size={56} outline class="logo-clover" />
           <img src={url(site.logo)} alt="" width="300" height="33" />
         </a>
         <details class="menu">
@@ -150,7 +150,7 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
     width: 40px;
     height: 40px;
     flex: none;
-    color: var(--green);
+    color: var(--gold);
   }
   .logo img {
     /* One-line wordmark: as wide as the phone allows next to the clover and menu button */
