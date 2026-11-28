@@ -7,7 +7,8 @@ styles:
   - Illustrative
   - Fine line
 photo: /images/artists/kyleigh/photo.jpg
-instagram: https://www.instagram.com/magnolia.inks/
+links:
+  - https://www.instagram.com/magnolia.inks/
 booking_url: https://venue.ink/@magnolia.inks
 gallery:
   - /images/artists/kyleigh/kyleigh-001.jpg

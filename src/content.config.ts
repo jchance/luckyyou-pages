@@ -31,6 +31,7 @@ const settings = defineCollection({
     facebook: optional(link),
     tiktok: optional(link),
     credit: optional(z.string()),
+    accounts_note: optional(z.string()),
   }),
 });
 
@@ -65,10 +66,15 @@ const artists = defineCollection({
     order: z.union([z.number(), blank]).transform((v) => v ?? 99),
     photo: image,
     portrait: optional(image),
+    links: list(link),
+    /** Older content kept a single Instagram link; it's folded into links. */
     instagram: optional(link),
     booking_url: optional(z.string()),
     gallery: list(image),
-  }),
+  }).transform(({ instagram, links, ...rest }) => ({
+    ...rest,
+    links: [...new Set([...(instagram ? [instagram] : []), ...links])],
+  })),
 });
 
 // Event times are local wall-clock times in the shop's time zone, as Pages CMS saves them

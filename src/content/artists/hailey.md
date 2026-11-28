@@ -7,7 +7,8 @@ styles:
   - Traditional
   - Color
 photo: /images/artists/hailey/photo.jpg
-instagram: https://www.instagram.com/hailyeahtattoos/
+links:
+  - https://www.instagram.com/hailyeahtattoos/
 booking_url: https://venue.ink/@hailyeahtattoos
 gallery:
   - /images/artists/hailey/hailey-001.jpg

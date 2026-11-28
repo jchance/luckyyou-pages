@@ -1,8 +1,9 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Gallery from '../../components/Gallery.astro';
-import { url, styleList } from '../../lib/url';
+import { url, absolute, styleList } from '../../lib/url';
+import { socialLink } from '../../lib/socials';
 
 export async function getStaticPaths() {
   const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
@@ -19,13 +20,29 @@ const external = Boolean(a.booking_url);
 // Each artist books through their own page (usually venue.ink). Without one, send people
 // to the booking page, which tells them to call or email the shop.
 const booking = a.booking_url || '/book/';
-const handle = a.instagram?.match(/instagram\.com\/([^/?#]+)/)?.[1];
+const site = (await getEntry('settings', 'site'))!.data;
+const accounts = a.links.map(socialLink);
+const note = site.accounts_note?.replaceAll('{name}', a.short_name);
+
+// Tell search engines which profiles really belong to this artist, to help against impersonators.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: a.name,
+  jobTitle: a.role,
+  image: absolute(a.portrait ?? a.photo, Astro.site),
+  url: absolute(`/artists/${artist.id}/`, Astro.site),
+  worksFor: { '@type': 'TattooParlor', name: site.name, url: absolute('/', Astro.site) },
+  sameAs: [...a.links, ...(a.booking_url ? [a.booking_url] : [])],
+};
 ---
 
 <Base
   title={a.short_name}
   description={`${a.name}, ${a.role.toLowerCase()} at Lucky You Tattoo Emporium in Griffin, GA${a.styles.length ? `, specializing in ${styleList(a.styles).toLowerCase()}` : ''}. See their work and book an appointment.`}
 >
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+
   <section class="profile wrap">
     <img class="portrait" src={url(a.portrait ?? a.photo)} alt={a.name} />
     <div class="info">
@@ -37,12 +54,28 @@ const handle = a.instagram?.match(/instagram\.com\/([^/?#]+)/)?.[1];
         <a class="btn btn-gold" href={url(booking)} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
           Book with {a.short_name}
         </a>
-        {a.instagram && (
-          <a class="btn btn-line" href={a.instagram} target="_blank" rel="noopener">
-            {handle ? `@${handle}` : 'Instagram'}
-          </a>
-        )}
       </div>
+      {
+        accounts.length > 0 && (
+          <section class="accounts" aria-labelledby="accounts-title">
+            <h2 id="accounts-title">{a.short_name}'s official accounts</h2>
+            <ul>
+              {accounts.map((s) => (
+                <li>
+                  <a href={s.url} target="_blank" rel="noopener me">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d={s.icon} />
+                    </svg>
+                    <span class="handle">{s.handle}</span>
+                    <span class="platform">{s.platform}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {note && <p class="note">{note}</p>}
+          </section>
+        )
+      }
     </div>
   </section>
 
@@ -120,6 +153,59 @@ const handle = a.instagram?.match(/instagram\.com\/([^/?#]+)/)?.[1];
     }
   }
 
+  /* Official accounts: icon, handle, platform. Helps people spot impersonators. */
+  .accounts {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .accounts h2 {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: var(--step-0);
+    color: var(--bone);
+    margin-bottom: 0.75rem;
+  }
+  .accounts ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+    gap: 0.25rem 1.5rem;
+  }
+  .accounts a {
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0;
+    text-decoration: none;
+    border-bottom: 1px solid var(--ink-3);
+  }
+  .accounts svg {
+    color: var(--gold);
+  }
+  .accounts .handle {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .accounts .platform {
+    font-size: var(--step--1);
+    color: var(--bone-dim);
+  }
+  .accounts a:hover .handle {
+    color: var(--gold-hi);
+    text-decoration: underline;
+    text-decoration-color: var(--green);
+  }
+  .note {
+    margin: 1rem 0 0;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--red);
+    background: var(--ink-2);
+    font-size: 0.95rem;
+  }
   .work {
     padding-bottom: 3rem;
   }

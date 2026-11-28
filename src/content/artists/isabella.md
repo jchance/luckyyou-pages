@@ -7,7 +7,8 @@ styles:
   - Blackwork
   - Illustrative
 photo: /images/artists/isabella/photo.jpg
-instagram: https://www.instagram.com/tattoosbyisabella/
+links:
+  - https://www.instagram.com/tattoosbyisabella/
 booking_url: https://venue.ink/@silkfuneral
 gallery:
   - /images/artists/isabella/isabella-001.jpg

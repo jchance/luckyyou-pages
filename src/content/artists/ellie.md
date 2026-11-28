@@ -8,7 +8,8 @@ styles:
   - Blackwork
 photo: /images/artists/ellie/photo.jpg
 portrait: /images/artists/ellie/portrait.jpg
-instagram: https://www.instagram.com/xtoughtittytattoox/
+links:
+  - https://www.instagram.com/xtoughtittytattoox/
 booking_url: https://venue.ink/@xtoughtittytattoox
 gallery:
   - /images/artists/ellie/ellie-001.jpg

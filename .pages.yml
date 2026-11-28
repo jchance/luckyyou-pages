@@ -57,9 +57,11 @@ content:
         type: image
         options:
           path: public/images/artists
-      - name: instagram
-        label: Instagram link
+      - name: links
+        label: Social media and websites
+        description: Paste the full link to each of the artist's own profiles (Instagram, TikTok, Facebook, Threads, X, Bluesky, YouTube, and so on). The site shows each one's icon and handle, and lists them as the artist's official accounts.
         type: string
+        list: true
       - name: booking_url
         label: Booking link
         description: The artist's venue.ink booking page (or another booking link). If empty, the booking page tells people to call or email the shop.
@@ -241,4 +243,8 @@ content:
       - { name: instagram, type: string }
       - { name: facebook, type: string }
       - { name: tiktok, label: TikTok, type: string }
+      - name: accounts_note
+        label: Fake account warning
+        description: Shown under each artist's official accounts. {name} is replaced with the artist's first name.
+        type: text
       - { name: credit, label: Footer credit, type: string, description: "For a link, write [Atomic Van](https://atomicvan.com)." }

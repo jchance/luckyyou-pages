@@ -9,7 +9,8 @@ styles:
   - Coverups
 photo: /images/artists/sam/photo.jpg
 portrait: /images/artists/sam/portrait.jpg
-instagram: https://www.instagram.com/2.can.sam/
+links:
+  - https://www.instagram.com/2.can.sam/
 booking_url: https://venue.ink/@2.can.sam
 gallery:
   - /images/artists/sam/sam-001.jpg
