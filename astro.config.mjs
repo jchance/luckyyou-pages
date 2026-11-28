@@ -12,7 +12,16 @@ const env = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '');
 const directusRefresh = {
   name: 'directus-refresh',
   hooks: {
-    'astro:server:setup': ({ refreshContent, logger }) => {
+    'astro:server:setup': ({ server, refreshContent, logger }) => {
+      // Directus's preview pane links pages by name; home lives at the site root
+      server.middlewares.use((req, res, next) => {
+        // (Vite may already have stripped the /luckyyou-pages base from the address)
+        const m = req.url?.match(/^(?:\/luckyyou-pages)?\/_preview\/pages\/([a-z0-9-]+)/);
+        if (!m) return next();
+        res.statusCode = 302;
+        res.setHeader('Location', m[1] === 'home' ? '/luckyyou-pages/' : `/luckyyou-pages/${m[1]}/`);
+        res.end();
+      });
       if (env.CONTENT_SOURCE !== 'directus' || !refreshContent) return;
       const base = (env.DIRECTUS_URL || 'http://localhost:8055').replace(/\/$/, '');
       const watched = 'artists,artists_files,events,pages,pages_files,shop_info,directus_files';

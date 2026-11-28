@@ -78,6 +78,8 @@ const artists = defineCollection({
     booking_url: optional(z.string()),
     has_flash: z.union([z.boolean(), blank]).transform((v) => v === true),
     gallery: list(image),
+    /** Only set in the local Directus preview: a draft that isn't on the real site */
+    draft: z.boolean().default(false),
   }).transform(({ instagram, links, ...rest }) => ({
     ...rest,
     links: [...new Set([...(instagram ? [instagram] : []), ...links])],
@@ -103,6 +105,8 @@ const events = defineCollection({
     location: optional(z.string()),
     link: optional(link),
     link_label: optional(z.string()),
+    /** Only set in the local Directus preview: a draft that isn't on the real site */
+    draft: z.boolean().default(false),
   })
     // The CMS can't stop an end time earlier than the start (say, after only the start date
     // was changed). Ignore that end rather than fail the build, so the event still shows correctly.

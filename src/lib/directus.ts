@@ -32,7 +32,10 @@ const gallery = (rows: Gallery) =>
 const FILE = (f: string) => [`${f}.id`, `${f}.filename_download`];
 const GALLERY = ['gallery.sort', 'gallery.directus_files_id.id', 'gallery.directus_files_id.filename_download'];
 const query = (fields: string[], extra = '') => `?fields=${fields.join(',')}&limit=-1${extra}`;
-const published = '&filter[status][_eq]=published';
+// A real build only gets Published artists and events. The dev server gets drafts too, marked
+// as drafts, so they can be previewed at their own address (they stay out of lists and menus).
+const published = import.meta.env.DEV ? '' : '&filter[status][_eq]=published';
+const draft = (status: unknown) => status !== 'published';
 
 type Entry = { id: string; data: Record<string, unknown>; body?: string | null };
 
@@ -59,7 +62,8 @@ const loaders: Record<string, () => Promise<Entry[]>> = {
   },
 
   async pages() {
-    const rows = await get<Record<string, any>[]>(`/items/pages${query(['*', ...FILE('image'), ...GALLERY], published)}`);
+    // Pages have no Draft status: the menu and links always need them, so edits go live on save
+    const rows = await get<Record<string, any>[]>(`/items/pages${query(['*', ...FILE('image'), ...GALLERY])}`);
     return rows.map(({ slug, body, image, gallery: g, ...p }) => ({
       id: slug,
       body,
@@ -74,13 +78,13 @@ const loaders: Record<string, () => Promise<Entry[]>> = {
     return rows.map(({ slug, bio, photo, portrait, gallery: g, sort, ...a }) => ({
       id: slug,
       body: bio,
-      data: { ...a, order: sort, photo: asset(photo), portrait: asset(portrait), gallery: gallery(g) },
+      data: { ...a, order: sort, photo: asset(photo), portrait: asset(portrait), gallery: gallery(g), draft: draft(a.status) },
     }));
   },
 
   async events() {
     const rows = await get<Record<string, any>[]>(`/items/events${query(['*', ...FILE('image')], published)}`);
-    return rows.map(({ slug, body, image, ...e }) => ({ id: slug, body, data: { ...e, image: asset(image) } }));
+    return rows.map(({ slug, body, image, ...e }) => ({ id: slug, body, data: { ...e, image: asset(image), draft: draft(e.status) } }));
   },
 };
 

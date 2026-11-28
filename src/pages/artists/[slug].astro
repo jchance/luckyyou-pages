@@ -6,12 +6,15 @@ import Gallery from '../../components/Gallery.astro';
 import { url, absolute, styleList } from '../../lib/url';
 import { socialLink, isVenue, venueFlashUrl } from '../../lib/socials';
 import VenueIcon from '../../components/VenueIcon.astro';
+import { listed } from '../../lib/content';
 
 export async function getStaticPaths() {
   const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
-  return artists.map((artist, i) => ({
+  // "Next artist" only cycles through published artists; a draft points to the first one
+  const shown = listed(artists);
+  return artists.map((artist) => ({
     params: { slug: artist.id },
-    props: { artist, next: artists[(i + 1) % artists.length] },
+    props: { artist, next: shown[(shown.indexOf(artist) + 1) % shown.length] ?? artist },
   }));
 }
 
@@ -41,6 +44,7 @@ const jsonLd = {
 ---
 
 <Base
+  draft={a.draft}
   title={a.short_name}
   description={`${a.name}, ${a.role.toLowerCase()} at Lucky You Tattoo Emporium in Griffin, GA${a.styles.length ? `, specializing in ${styleList(a.styles).toLowerCase()}` : ''}. See their work and book an appointment.`}
 >
