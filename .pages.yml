@@ -2,6 +2,16 @@
 # Editors only see what's listed here: text in src/content/ and images in public/images/.
 # Keep fields in step with the schemas in src/content.config.ts, or the site build fails.
 
+settings:
+  commit:
+    # Collaborators sign in by email; record who made each change.
+    identity: user
+    templates:
+      create: "Create {path} (by {userName} via Pages CMS)"
+      update: "Update {path} (by {userName} via Pages CMS)"
+      delete: "Delete {path} (by {userName} via Pages CMS)"
+      rename: "Rename {oldPath} to {newPath} (by {userName} via Pages CMS)"
+
 media:
   input: public/images
   output: /images
@@ -14,6 +24,9 @@ content:
     type: collection
     path: src/content/artists
     filename: "{short_name}.md"
+    # The filename is the artist's page address; renaming would break shared links.
+    operations:
+      rename: false
     view:
       fields: [name, role, order]
       primary: name
@@ -82,6 +95,9 @@ content:
     label: Events
     type: collection
     path: src/content/events
+    # The filename is the event's page address; renaming would break shared links.
+    operations:
+      rename: false
     filename:
       template: "{title}.md"
       field: create
@@ -149,6 +165,7 @@ content:
         label: Home
         type: file
         path: src/content/pages/home.md
+        operations: { delete: false }
         fields:
           - { name: title, label: Browser tab title, type: string, required: true }
           - { name: description, label: Search description, type: text }
@@ -162,6 +179,7 @@ content:
         label: The Shop
         type: file
         path: src/content/pages/shop.md
+        operations: { delete: false }
         fields:
           - { name: title, type: string, required: true }
           - { name: description, label: Search description, type: text }
@@ -173,6 +191,7 @@ content:
         label: Aftercare
         type: file
         path: src/content/pages/aftercare.md
+        operations: { delete: false }
         fields:
           - { name: title, type: string, required: true }
           - { name: description, label: Search description, type: text }
@@ -201,6 +220,7 @@ content:
         label: Events
         type: file
         path: src/content/pages/events.md
+        operations: { delete: false }
         fields:
           - { name: title, type: string, required: true }
           - { name: description, label: Search description, type: text }
@@ -213,6 +233,7 @@ content:
         label: Book Now
         type: file
         path: src/content/pages/book.md
+        operations: { delete: false }
         fields:
           - { name: title, type: string, required: true }
           - { name: description, label: Search description, type: text }
@@ -224,6 +245,8 @@ content:
     type: file
     path: src/content/settings/site.yml
     format: yaml
+    operations:
+      delete: false
     fields:
       - { name: name, label: Shop name, type: string, required: true }
       - { name: description, label: Default search description, type: text }
