@@ -14,3 +14,4 @@ services:
       DB_FILENAME: /directus/database/data.db
       PUBLIC_URL: http://localhost:8055
       WEBSOCKETS_ENABLED: "true"
+      AI_ENABLED: "false"
