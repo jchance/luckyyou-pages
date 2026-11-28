@@ -56,4 +56,8 @@ Artists don't use email, so owners need a link they can text.
 
 ## 10. Draft / Published status
 
-- [ ] Add a status field (Draft / Published) to artists, events and pages, so an unannounced event or a new artist who isn't ready can be saved without showing on the site. Default new items to Draft. When the site reads from Directus, it shows only Published items. Decide whether artists can publish their own profile changes or only owners can.
+- [ ] Add a status field (Draft / Published) to artists, events and pages, so an unannounced event or a new artist who isn't ready can be saved without showing on the site. Default new items to Draft. When the site reads from Directus, it shows only Published items. Artists can publish their own profile changes (no owner approval needed for new photos and edits); revisit if the owners want approval later.
+
+## 11. Shares for owners
+
+- [ ] Let owners create share links (view-only links for people without a login), for example so a guest artist can check a draft event before it's published. Artists still can't create them.
