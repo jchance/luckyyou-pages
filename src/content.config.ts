@@ -44,7 +44,6 @@ const pages = defineCollection({
     heading: optional(z.string()),
     intro: optional(z.string()),
     award: optional(z.string()),
-    hero_image: optional(image),
     image: optional(image),
     gallery: list(image),
     tabs: list(

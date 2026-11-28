@@ -4,7 +4,6 @@ description: Award-winning custom tattoos in Griffin, GA. Judgement-free shop fo
 heading: Professional, award-winning tattoo studio in Griffin, GA
 intro: Specializing in Traditional, Neotraditional, Illustrative, Coverup and Blackwork tattooing.
 award: Voted Griffin, GA's Best Tattoo Parlor 2025
-hero_image: /images/site/home-hero.jpg
 gallery:
   - /images/site/home-1.jpg
   - /images/site/home-3.jpg

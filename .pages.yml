@@ -176,7 +176,6 @@ content:
           - { name: heading, type: string }
           - { name: intro, type: text }
           - { name: award, label: Award line, type: string }
-          - { name: hero_image, label: Top photo, type: image, options: { path: public/images/site } }
           - { name: gallery, label: Photo row, type: image, options: { multiple: true, path: public/images/site } }
 
       - name: shop
