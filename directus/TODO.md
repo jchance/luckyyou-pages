@@ -61,3 +61,16 @@ Artists don't use email, so owners need a link they can text.
 ## 11. Shares for owners
 
 - [ ] Let owners create share links (view-only links for people without a login), for example so a guest artist can check a draft event before it's published. Artists still can't create them.
+
+## 12. Wire the local site to Directus (do last)
+
+Goal: save in Directus, see it on http://localhost:4321 in a second or two. Local only; deploy and GitHub setup can wait.
+
+- [ ] Finish the content: the pages collection (item 9), plus the shop info fields the site uses that Directus lacks (description, logo, map location, TikTok, footer credit, accounts note).
+- [ ] Add a read-only "Website" role with a static key; keep the key in the site's gitignored `.env`.
+- [ ] Write a Directus loader for Astro's content collections and use it in `content.config.ts`, keeping the existing schemas so pages barely change. A `.env` setting switches between Directus and the Markdown files.
+- [ ] Render Markdown fields (bios, event bodies) through Astro as now.
+- [ ] Images: switch `Img.astro`, the gallery, lightbox and event share image to Directus image URLs, using Directus resizing for srcset and Directus's stored image sizes.
+- [ ] Live refresh: a Directus flow on save or delete pings the Astro dev server, and an Astro hook reloads content.
+- [ ] Show only Published items (item 10).
+- [ ] Check every page against the current site.
