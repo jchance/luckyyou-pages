@@ -74,7 +74,7 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
           <nav aria-label="Main">
             <ul class="nav">
               <li class="has-sub">
-                <a class="top" href={url('/team/')} aria-current={current('/team/')} data-active={inSection('/artists/') || undefined}>
+                <a class="top" href={url('/artists/')} aria-current={current('/artists/')} data-active={(inSection('/artists/') && !current('/artists/')) || undefined}>
                   Artists
                 </a>
                 <ul class="sub">

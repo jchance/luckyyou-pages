@@ -1,20 +1,20 @@
 ---
 import { getCollection } from 'astro:content';
-import Img from '../components/Img.astro';
-import Base from '../layouts/Base.astro';
-import { url, styleList } from '../lib/url';
-import { isVenue } from '../lib/socials';
-import VenueIcon from '../components/VenueIcon.astro';
+import Img from '../../components/Img.astro';
+import Base from '../../layouts/Base.astro';
+import { url, styleList } from '../../lib/url';
+import { isVenue } from '../../lib/socials';
+import VenueIcon from '../../components/VenueIcon.astro';
 
 const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Base title="The team" description="Meet the tattoo artists at Lucky You Tattoo Emporium in Griffin, GA, and see their work.">
+<Base title="Artists" description="Meet the tattoo artists at Lucky You Tattoo Emporium in Griffin, GA, and see their work.">
   <div class="wrap page-head">
-    <h1>Meet the team</h1>
+    <h1>Meet the artists</h1>
     <p>Pick an artist to see their work and book with them.</p>
   </div>
-  <ul class="wrap team">
+  <ul class="wrap artists">
     {
       artists.map((a) => {
         const page = url(`/artists/${a.id}/`);
@@ -63,20 +63,20 @@ const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b
 </Base>
 
 <style>
-  .team {
+  .artists {
     list-style: none;
     padding: 0 0 4rem;
     margin-block: 0;
   }
   /* One artist per row: their photo, then name, a strip of recent work, and links */
-  .team > li {
+  .artists > li {
     display: grid;
     grid-template-columns: 1fr;
     gap: 1.25rem;
     padding: 2.5rem 0;
     border-top: 1px solid var(--rule);
   }
-  .team > li:first-child {
+  .artists > li:first-child {
     border-top: 0;
     padding-top: 0.5rem;
   }
@@ -139,7 +139,7 @@ const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b
     gap: 0.75rem;
   }
   @media (min-width: 760px) {
-    .team > li {
+    .artists > li {
       grid-template-columns: minmax(220px, 1fr) 2.6fr;
       gap: 2.5rem;
       align-items: center;
