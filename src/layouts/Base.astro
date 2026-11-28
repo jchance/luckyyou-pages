@@ -22,7 +22,7 @@ const { title, description = site.description, contact = true, shareImage } = As
 const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const ogImage = absolute(shareImage?.src ?? '/images/site/og-image.jpg', Astro.site);
-const ogAlt = shareImage?.alt ?? `${site.name} logo in gold and green on black`;
+const ogAlt = shareImage?.alt ?? `${site.name} logo: a green four-leaf clover beside gold lettering on black`;
 const path = Astro.url.pathname.replace(/\/$/, '');
 const current = (href: string) => (path === url(href).replace(/\/$/, '') ? 'page' : undefined);
 const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/, ''));
@@ -68,7 +68,7 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
       <div class="bar">
         <a class="logo" href={url('/')} aria-label={`${site.name} home`}>
           <Clover size={56} class="logo-clover" />
-          <img src={url(site.logo)} alt="" width="138" height="46" />
+          <img src={url(site.logo)} alt="" width="300" height="33" />
         </a>
         <details class="menu">
           <summary aria-label="Menu"><span></span><span></span><span></span></summary>
@@ -114,7 +114,7 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
     <script>
       // On wide screens the menu is a plain nav bar, so keep it open.
       const menu = document.querySelector<HTMLDetailsElement>('.menu');
-      const wide = window.matchMedia('(min-width: 960px)');
+      const wide = window.matchMedia('(min-width: 1120px)');
       const sync = () => menu && (menu.open = wide.matches);
       sync();
       wide.addEventListener('change', sync);
@@ -147,13 +147,14 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
     text-decoration: none;
   }
   .logo :global(.logo-clover) {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     flex: none;
     color: var(--green);
   }
   .logo img {
-    width: 122px;
+    /* One-line wordmark: as wide as the phone allows next to the clover and menu button */
+    width: min(300px, 100vw - 2 * var(--gutter) - 40px - 0.6rem - 56px);
     height: auto;
   }
   .menu summary {
@@ -223,13 +224,13 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
     text-underline-offset: 0.4em;
   }
 
-  @media (min-width: 960px) {
+  @media (min-width: 1120px) {
     .logo :global(.logo-clover) {
-      width: 56px;
-      height: 56px;
+      width: 50px;
+      height: 50px;
     }
     .logo img {
-      width: 150px;
+      width: 300px;
     }
     .menu summary {
       display: none;
