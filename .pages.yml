@@ -79,6 +79,10 @@ content:
         label: Booking link
         description: The artist's venue.ink booking page (or another booking link). If empty, the booking page tells people to call or email the shop.
         type: string
+      - name: has_flash
+        label: Has flash
+        description: Turn on if the artist offers flash designs on venue.ink. Adds a Browse flash button that links to their venue.ink flash page.
+        type: boolean
       - name: gallery
         label: Gallery
         type: image

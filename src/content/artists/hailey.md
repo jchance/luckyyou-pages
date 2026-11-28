@@ -12,6 +12,7 @@ links:
   - https://www.instagram.com/hailyeahtattoos/
   - https://www.tiktok.com/@hailyeahtattoos
 booking_url: https://venue.ink/@hailyeahtattoos
+has_flash: true
 gallery:
   - /images/artists/hailey/hailey-001.jpg
   - /images/artists/hailey/hailey-002.jpg

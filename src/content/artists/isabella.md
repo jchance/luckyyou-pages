@@ -11,6 +11,7 @@ links:
   - https://www.instagram.com/tattoosbyisabella/
   - https://www.tiktok.com/@tattoosbyisabella
 booking_url: https://venue.ink/@silkfuneral
+has_flash: false
 gallery:
   - /images/artists/isabella/isabella-001.jpg
   - /images/artists/isabella/isabella-002.jpg

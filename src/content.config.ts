@@ -70,6 +70,7 @@ const artists = defineCollection({
     /** Older content kept a single Instagram link; it's folded into links. */
     instagram: optional(link),
     booking_url: optional(z.string()),
+    has_flash: z.union([z.boolean(), blank]).transform((v) => v === true),
     gallery: list(image),
   }).transform(({ instagram, links, ...rest }) => ({
     ...rest,

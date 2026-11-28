@@ -99,6 +99,14 @@ export function socialLink(url: string): SocialLink {
   return { url, platform: 'Website', handle: (host + u.pathname).replace(/\/$/, ''), icon: GLOBE };
 }
 
+/** The artist's venue.ink flash page, from their venue.ink booking link. */
+export function venueFlashUrl(bookingUrl: string | undefined): string | undefined {
+  if (!isVenue(bookingUrl)) return undefined;
+  const u = new URL(bookingUrl!);
+  const handle = u.pathname.split('/').filter(Boolean)[0];
+  return handle ? `${u.origin}/${handle}/flash` : undefined;
+}
+
 /** Whether a booking link goes to venue.ink, so the Book button can show its droplet. */
 export function isVenue(url: string | undefined): boolean {
   if (!url) return false;

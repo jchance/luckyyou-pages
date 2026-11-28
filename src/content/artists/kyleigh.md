@@ -10,6 +10,7 @@ links:
   - https://www.instagram.com/magnolia.inks/
   - https://www.tiktok.com/@mc.krabs
 booking_url: https://venue.ink/@magnolia.inks
+has_flash: true
 gallery:
   - /images/artists/kyleigh/kyleigh-001.jpg
   - /images/artists/kyleigh/kyleigh-002.jpg

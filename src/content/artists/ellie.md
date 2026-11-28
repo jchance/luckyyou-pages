@@ -15,6 +15,7 @@ links:
   - https://www.tiktok.com/@toughtittytattoo
   - https://www.threads.net/@xtoughtittytattoox
 booking_url: https://venue.ink/@xtoughtittytattoox
+has_flash: true
 gallery:
   - /images/artists/ellie/ellie-001.jpg
   - /images/artists/ellie/ellie-002.jpg

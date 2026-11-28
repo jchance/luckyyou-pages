@@ -13,6 +13,7 @@ links:
   - https://www.instagram.com/2.can.sam/
   - https://www.tiktok.com/@2cantat2
 booking_url: https://venue.ink/@2.can.sam
+has_flash: true
 gallery:
   - /images/artists/sam/sam-001.jpg
   - /images/artists/sam/sam-002.jpg
