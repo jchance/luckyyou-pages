@@ -37,3 +37,19 @@ Artists don't use email, so owners need a link they can text.
 ## 5. Turn off the AI Assistant
 
 - [ ] `AI_ENABLED=false` in docker-compose.yml. (Already applied early by mistake in commit 1d889d8; keep it or revert it, Jason's call.)
+
+## 6. Comments for owners and admin only
+
+- [ ] Turn off comments for artists. Owners and admin keep them.
+
+## 7. Plain-language help text on every field
+
+- [ ] Write a description for every input in every collection (artists, events, shop info, pages), written for non-technical people: what it is, where it shows on the site, and what a good value looks like.
+
+## 8. Fix the file library for owners
+
+- [ ] Logged in as Sam, the Files icon gives "You don't have permission to access collection directus_folders". Owners already have file access, but not folder access. Give owners read access to folders (and create/edit, so they can organize). Check the same screen as an artist, and either fix it for them too or hide it.
+
+## 9. Add the site's pages
+
+- [ ] The prototype has no pages collection yet, for anyone, admin included. Add one matching the site's pages (home, shop, aftercare, events, book) and their fields from content.config.ts (title, description, heading, intro, award, image, gallery, aftercare tabs), import the current content, and give owners edit access. Artists get read only.
