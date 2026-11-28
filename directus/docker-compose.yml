@@ -8,10 +8,17 @@ services:
     volumes:
       - ./database:/directus/database
       - ./uploads:/directus/uploads
+      - ./extensions:/directus/extensions
     env_file: .env
+    # Lets the "Refresh the local website" flow reach the Astro dev server on this Mac
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       DB_CLIENT: sqlite3
       DB_FILENAME: /directus/database/data.db
       PUBLIC_URL: http://localhost:8055
       WEBSOCKETS_ENABLED: "true"
       AI_ENABLED: "false"
+      EXTENSIONS_AUTO_RELOAD: "true"
+      # The flow's request operation refuses private addresses by default; allow the Mac's Docker host
+      IMPORT_IP_DENY_LIST: "0.0.0.0,169.254.169.254"

@@ -1,0 +1,7 @@
+{
+  "name": "directus-extension-luckyyou-signin-link-button",
+  "description": "The \"Get sign-in link\" button on a login's page in the User Directory.",
+  "version": "1.0.0",
+  "type": "module",
+  "directus:extension": { "type": "interface", "path": "index.js", "source": "index.js", "host": "^12.0.0" }
+}
