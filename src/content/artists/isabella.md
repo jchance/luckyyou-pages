@@ -5,7 +5,7 @@ role: Tattoo artist
 order: 5
 photo: /images/artists/isabella/photo.jpg
 instagram: https://www.instagram.com/tattoosbyisabella/
-booking_url: https://www.instagram.com/tattoosbyisabella/
+booking_url: https://venue.ink/@silkfuneral
 gallery:
   - /images/artists/isabella/isabella-001.jpg
   - /images/artists/isabella/isabella-002.jpg
