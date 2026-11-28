@@ -191,7 +191,9 @@ const ownerRole = await policy('Owner', 'star', 'Shop owners: edit everything', 
   ['shop_info', 'read'],
   ['shop_info', 'update'],
   ...crud('directus_files'),
-  userNames,
+  // Owners can see which role each login has (to confirm an artist is an Artist)
+  ['directus_users', 'read', { fields: ['id', 'first_name', 'last_name', 'email', 'role'] }],
+  ['directus_roles', 'read', { fields: ['id', 'name', 'icon', 'description'] }],
 ]);
 
 const mine = { owner: { _eq: '$CURRENT_USER' } };
