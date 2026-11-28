@@ -2,6 +2,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import EventCard from '../components/EventCard.astro';
+import Social from '../components/Social.astro';
 import { url } from '../lib/url';
 import { getEvents } from '../lib/events';
 
@@ -30,6 +31,10 @@ const wall = Array.from({ length: rounds }, (_, round) =>
       <div class="ctas">
         <a class="btn btn-gold" href={url('/book/')}>Book an appointment</a>
         <a class="btn btn-line" href={url('/team/')}>Meet the artists</a>
+      </div>
+      <div class="follow">
+        <span>Follow the shop</span>
+        <Social size={22} />
       </div>
     </div>
     <ul class="wall" aria-label="Recent work by our artists">
@@ -165,6 +170,14 @@ const wall = Array.from({ length: rounds }, (_, round) =>
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+  }
+  .follow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    color: var(--bone-dim);
+    font-size: 0.95rem;
   }
   .wall {
     list-style: none;

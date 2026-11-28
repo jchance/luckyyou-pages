@@ -1,6 +1,5 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
-import Social from '../components/Social.astro';
 import Clover from '../components/Clover.astro';
 import Contact from '../components/Contact.astro';
 import { url, absolute } from '../lib/url';
@@ -68,7 +67,7 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
       <div class="bar">
         <a class="logo" href={url('/')} aria-label={`${site.name} home`}>
           <Clover size={56} outline class="logo-clover" />
-          <img src={url(site.logo)} alt="" width="307" height="34" />
+          <img src={url(site.logo)} alt="" width="384" height="43" />
         </a>
         <details class="menu">
           <summary aria-label="Menu"><span></span><span></span><span></span></summary>
@@ -95,7 +94,6 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
               <li><a class="top" href={url('/events/')} aria-current={current('/events/')}>Events</a></li>
             </ul>
             <a class="btn btn-gold book" href={url('/book/')} aria-current={current('/book/')}>Book now</a>
-            <Social size={20} />
           </nav>
         </details>
       </div>
@@ -114,7 +112,7 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
     <script>
       // On wide screens the menu is a plain nav bar, so keep it open.
       const menu = document.querySelector<HTMLDetailsElement>('.menu');
-      const wide = window.matchMedia('(min-width: 1120px)');
+      const wide = window.matchMedia('(min-width: 1024px)');
       const sync = () => menu && (menu.open = wide.matches);
       sync();
       wide.addEventListener('change', sync);
@@ -143,7 +141,7 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
   /* The clover matches the wordmark's height. The wordmark is 9.03 times as wide as it is tall,
      and on phones it shrinks to fit beside the menu button. */
   .logo {
-    --logo-h: min(30px, (100vw - 2 * var(--gutter) - 56px - 0.5rem) / 10.03);
+    --logo-h: min(42.5px, (100vw - 2 * var(--gutter) - 56px - 0.5rem) / 10.03);
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -226,9 +224,9 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
     text-underline-offset: 0.4em;
   }
 
-  @media (min-width: 1120px) {
+  @media (min-width: 1024px) {
     .logo {
-      --logo-h: 34px;
+      --logo-h: 42.5px;
     }
     .menu summary {
       display: none;
