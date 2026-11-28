@@ -2,6 +2,7 @@
 import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { md } from '../lib/url';
+import Img from '../components/Img.astro';
 
 const page = (await getEntry('pages', 'aftercare'))!.data;
 ---
@@ -10,7 +11,8 @@ const page = (await getEntry('pages', 'aftercare'))!.data;
   <div class="wrap page-head">
     <h1>{page.heading}</h1>
   </div>
-  <div class="wrap tabs" data-tabs>
+  <div class="wrap layout">
+  <div class="tabs" data-tabs>
     <div class="tablist" role="tablist">
       {
         page.tabs.map((t, i) => (
@@ -23,16 +25,20 @@ const page = (await getEntry('pages', 'aftercare'))!.data;
     {
       page.tabs.map((t, i) => (
         <div role="tabpanel" id={`panel-${i}`} aria-labelledby={`tab-${i}`} hidden={i !== 0}>
-          {t.items.map((item, j) => (
-            <details open={j === 0}>
-              <summary>{item.title}</summary>
-              <div class="prose" set:html={md(item.answer)} />
-            </details>
-          ))}
+          <ol class="steps">
+            {t.items.map((item) => (
+              <li>
+                <h3>{item.title}</h3>
+                <div class="prose" set:html={md(item.answer)} />
+              </li>
+            ))}
+          </ol>
           {t.note && <p class="note">{t.note}</p>}
         </div>
       ))
     }
+  </div>
+  {page.image && <Img class="photo" src={page.image} alt="" sizes="(min-width: 1000px) 360px, 0px" loading="lazy" />}
   </div>
   <div class="wrap cta">
     <h2>Questions about healing?</h2>
@@ -71,7 +77,7 @@ const page = (await getEntry('pages', 'aftercare'))!.data;
     flex-wrap: wrap;
     gap: 0.25rem 2rem;
     border-bottom: 1px solid var(--rule);
-    margin-bottom: 2rem;
+    margin-bottom: 0.5rem;
   }
   [role='tab'] {
     background: none;
@@ -81,8 +87,10 @@ const page = (await getEntry('pages', 'aftercare'))!.data;
     color: var(--bone-dim);
     font: inherit;
     font-weight: 600;
+    min-height: 44px;
     padding: 0.85rem 0;
     cursor: pointer;
+    text-align: left;
   }
   [role='tab']:hover {
     color: var(--bone);
@@ -91,49 +99,90 @@ const page = (await getEntry('pages', 'aftercare'))!.data;
     border-bottom-color: var(--gold);
     color: var(--gold);
   }
-  [role='tabpanel'] {
+
+  /* Each tab is a sequence of care steps, numbered and all visible */
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: step;
     max-width: 760px;
   }
-  details {
+  .steps > li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    column-gap: 1.25rem;
+    padding: 1.5rem 0;
     border-bottom: 1px solid var(--rule);
   }
-  summary {
-    cursor: pointer;
-    padding: 1.1rem 0;
-    font-size: var(--step-1);
-    font-weight: 600;
-    list-style: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
-  summary::after {
-    content: '+';
-    font-size: 1.6rem;
-    font-weight: 400;
-    color: var(--gold);
+  .steps > li::before {
+    content: counter(step);
+    grid-row: span 2;
+    font-family: var(--display);
+    font-size: var(--step-4);
     line-height: 1;
+    color: var(--gold);
+    text-align: center;
   }
-  details[open] summary::after {
-    content: '−';
-  }
-  details .prose {
-    padding: 0 0 1.25rem;
+  .steps h3 {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: var(--step-1);
     color: var(--bone);
+    margin: 0.2rem 0 0.5rem;
+  }
+  .steps .prose {
+    color: var(--bone);
+  }
+  .steps .prose :global(ul) {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+  .steps .prose :global(li) {
+    margin-bottom: 0.35rem;
+  }
+  .steps .prose :global(li::marker) {
+    color: var(--gold);
   }
   .note {
     max-width: 62ch;
     margin-top: 1.5rem;
     color: var(--bone-dim);
   }
+  .layout {
+    display: grid;
+    gap: 3rem;
+  }
+  .layout :global(.photo) {
+    display: none;
+  }
+  @media (min-width: 1000px) {
+    .layout {
+      grid-template-columns: minmax(0, 760px) 1fr;
+      align-items: start;
+    }
+    .layout :global(.photo) {
+      display: block;
+      position: sticky;
+      top: 120px;
+      width: 100%;
+      max-width: 360px;
+      justify-self: end;
+      outline: 1px solid var(--rule);
+      outline-offset: 6px;
+    }
+  }
   .cta {
     padding: 3rem 0 4rem;
   }
   .cta h2 {
     font-size: var(--step-3);
+  }
+  @media (max-width: 480px) {
+    .steps > li {
+      grid-template-columns: 2.25rem 1fr;
+      column-gap: 0.9rem;
+    }
   }
 </style>

@@ -183,6 +183,7 @@ content:
         fields:
           - { name: title, type: string, required: true }
           - { name: description, label: Search description, type: text }
+          - { name: heading, type: string }
           - { name: intro, type: text }
           - { name: image, label: Main photo, type: image, options: { path: public/images/site } }
           - { name: gallery, type: image, options: { multiple: true, path: public/images/shop } }
@@ -196,6 +197,7 @@ content:
           - { name: title, type: string, required: true }
           - { name: description, label: Search description, type: text }
           - { name: heading, type: string }
+          - { name: image, label: Photo, description: Shown beside the steps on wide screens., type: image, options: { path: public/images/site } }
           - name: tabs
             type: object
             list:
@@ -205,7 +207,7 @@ content:
             fields:
               - { name: title, type: string, required: true }
               - name: items
-                label: Questions
+                label: Steps
                 type: object
                 list:
                   collapsible:
@@ -213,7 +215,7 @@ content:
                     summary: "{title}"
                 fields:
                   - { name: title, type: string, required: true }
-                  - { name: answer, type: text, description: "Blank line between paragraphs. **Double asterisks** for bold." }
+                  - { name: answer, label: Instructions, type: text, description: "Start each instruction on its own line with a dash (- ) to make a list. **Double asterisks** for bold." }
               - { name: note, label: Note under the questions, type: text }
 
       - name: events
