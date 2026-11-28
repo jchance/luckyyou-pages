@@ -59,14 +59,14 @@ content:
         options:
           min: 1
       - name: photo
-        label: Team page photo
+        label: Artists page photo
         type: image
         required: true
         options:
           path: public/images/artists
       - name: portrait
         label: Gallery page photo
-        description: Optional. Uses the team page photo if left empty.
+        description: Optional. Uses the Artists page photo if left empty.
         type: image
         options:
           path: public/images/artists
