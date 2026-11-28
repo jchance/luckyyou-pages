@@ -30,7 +30,12 @@ const b = badge(event);
 </article>
 
 <style>
+  /* Fill the grid cell so cards in the same row match heights */
+  .event {
+    height: 100%;
+  }
   .event a {
+    height: 100%;
     display: grid;
     grid-template-columns: 120px 1fr;
     gap: 1.25rem;
@@ -49,7 +54,7 @@ const b = badge(event);
   }
   .flyer {
     width: 100%;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1;
     object-fit: cover;
     background: #000;
   }
