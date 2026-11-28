@@ -109,6 +109,8 @@ const directions = 'https://www.google.com/maps/dir/?api=1&destination=' + encod
     width: 100%;
     height: 340px;
     border: 0;
-    filter: grayscale(1) contrast(0.95) brightness(0.85);
+    /* Google's free embed can't be restyled, so tint the whole map: invert to a dark map,
+       then wash it in the site's gold. */
+    filter: invert(0.92) grayscale(1) sepia(0.9) saturate(1.8) hue-rotate(-12deg) brightness(0.85) contrast(1.15);
   }
 </style>
