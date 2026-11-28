@@ -2,6 +2,8 @@
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { url, styleList } from '../lib/url';
+import { isVenue } from '../lib/socials';
+import VenueIcon from '../components/VenueIcon.astro';
 
 const page = (await getEntry('pages', 'book'))!.data;
 const site = (await getEntry('settings', 'site'))!.data;
@@ -38,6 +40,7 @@ const linkLabel = (href: string) => {
             {a.data.booking_url ? (
               <>
                 <a class="btn btn-gold" href={a.data.booking_url} target="_blank" rel="noopener">
+                  {isVenue(a.data.booking_url) && <VenueIcon />}
                   Book with {a.data.short_name}
                 </a>
                 <p class="where">{linkLabel(a.data.booking_url)}</p>

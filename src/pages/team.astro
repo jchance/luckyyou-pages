@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { url, styleList } from '../lib/url';
+import { isVenue } from '../lib/socials';
+import VenueIcon from '../components/VenueIcon.astro';
 
 const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
 ---
@@ -46,6 +48,7 @@ const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b
                   target={booking ? '_blank' : undefined}
                   rel={booking ? 'noopener' : undefined}
                 >
+                  {isVenue(booking) && <VenueIcon />}
                   Book with {a.data.short_name}
                 </a>
               </div>

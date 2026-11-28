@@ -3,7 +3,8 @@ import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Gallery from '../../components/Gallery.astro';
 import { url, absolute, styleList } from '../../lib/url';
-import { socialLink } from '../../lib/socials';
+import { socialLink, isVenue } from '../../lib/socials';
+import VenueIcon from '../../components/VenueIcon.astro';
 
 export async function getStaticPaths() {
   const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
@@ -52,6 +53,7 @@ const jsonLd = {
       <div class="bio prose"><Content /></div>
       <div class="links">
         <a class="btn btn-gold" href={url(booking)} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+          {isVenue(a.booking_url) && <VenueIcon />}
           Book with {a.short_name}
         </a>
       </div>
@@ -99,6 +101,7 @@ const jsonLd = {
 
   <div class="sticky-book">
     <a class="btn btn-gold" href={url(booking)} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+      {isVenue(a.booking_url) && <VenueIcon />}
       Book with {a.short_name}
     </a>
   </div>

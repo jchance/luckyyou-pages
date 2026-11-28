@@ -98,3 +98,13 @@ export function socialLink(url: string): SocialLink {
   }
   return { url, platform: 'Website', handle: (host + u.pathname).replace(/\/$/, ''), icon: GLOBE };
 }
+
+/** Whether a booking link goes to venue.ink, so the Book button can show its droplet. */
+export function isVenue(url: string | undefined): boolean {
+  if (!url) return false;
+  try {
+    return /(^|\.)venue\.ink$/.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
