@@ -5,7 +5,10 @@ import Clover from './Clover.astro';
 
 const site = (await getEntry('settings', 'site'))!.data;
 const tel = 'tel:' + site.phone.replace(/[^\d+]/g, '');
-const map = 'https://www.google.com/maps?output=embed&q=' + encodeURIComponent(site.map_query);
+// Centering the embed on coordinates (rather than searching for the business) leaves out
+// Google's place card, so our own info box can sit on the map, untouched by the gold tint.
+const mapCenter = site.map_location?.replace(/\s+/g, '') || site.map_query;
+const map = `https://www.google.com/maps?output=embed&z=16&q=${encodeURIComponent(mapCenter)}`;
 const directions = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(site.map_query);
 ---
 
@@ -44,7 +47,14 @@ const directions = 'https://www.google.com/maps/dir/?api=1&destination=' + encod
       </div>
     </div>
   </div>
-  <iframe class="map" title={`Map to ${site.name}`} src={map} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <div class="map-wrap">
+    <iframe class="map" title={`Map to ${site.name}`} src={map} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div class="map-card">
+      <strong>{site.name}</strong>
+      <span>{site.address_line1}, {site.address_line2}</span>
+      <a href={directions} target="_blank" rel="noopener">Get directions</a>
+    </div>
+  </div>
 </section>
 
 <style>
@@ -104,6 +114,42 @@ const directions = 'https://www.google.com/maps/dir/?api=1&destination=' + encod
     align-items: center;
     min-height: 44px;
   }
+  .map-wrap {
+    position: relative;
+  }
+  /* Our own place card, drawn over the tinted map so it keeps the site's colors */
+  .map-card {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    display: grid;
+    gap: 0.15rem;
+    max-width: min(300px, calc(100% - 1.5rem));
+    padding: 0.85rem 1rem;
+    background: var(--ink);
+    border: 1px solid var(--rule);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+  .map-card strong {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: var(--step-1);
+    color: var(--gold);
+    line-height: 1.15;
+  }
+  .map-card span {
+    font-size: 0.85rem;
+    color: var(--bone-dim);
+  }
+  .map-card a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: -0.6rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--gold);
+  }
   .map {
     display: block;
     width: 100%;
@@ -112,5 +158,12 @@ const directions = 'https://www.google.com/maps/dir/?api=1&destination=' + encod
     /* Google's free embed can't be restyled, so tint the whole map: invert to a dark map,
        then wash it in the site's gold. */
     filter: invert(0.92) grayscale(1) sepia(0.9) saturate(1.8) hue-rotate(-12deg) brightness(0.85) contrast(1.15);
+  }
+  /* On phones the card is wider than half the map, so make the map tall enough that
+     the shop's pin (at the center) clears it. */
+  @media (max-width: 600px) {
+    .map {
+      height: 440px;
+    }
   }
 </style>

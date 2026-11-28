@@ -27,6 +27,7 @@ const settings = defineCollection({
     hours: list(z.object({ days: z.string(), time: z.string() })),
     review_url: link,
     map_query: z.string(),
+    map_location: optional(z.string()),
     instagram: optional(link),
     facebook: optional(link),
     tiktok: optional(link),

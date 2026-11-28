@@ -268,7 +268,8 @@ content:
           - { name: days, type: string }
           - { name: time, type: string, description: "Write Closed for closed days." }
       - { name: review_url, label: Google review link, type: string }
-      - { name: map_query, label: Map search, type: string, description: What to search for in the embedded Google map. }
+      - { name: map_query, label: Map search, type: string, description: What Get directions searches for in Google Maps. }
+      - { name: map_location, label: Map location, type: string, description: "The shop's map coordinates as latitude, longitude (for example 33.2486822, -84.2707938). Leave empty to center the map on the Map search instead." }
       - { name: instagram, type: string }
       - { name: facebook, type: string }
       - { name: tiktok, label: TikTok, type: string }
