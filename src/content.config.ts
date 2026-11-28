@@ -5,7 +5,14 @@ import { z } from 'astro/zod';
 // Everything Pages CMS can edit lives in src/content/ (text) and public/images/ (media).
 // Keep these schemas in step with the fields in .pages.yml.
 
+// Pages CMS can save a cleared field as '' or null, so optional fields treat both as missing.
+const blank = z.union([z.literal(''), z.null()]).transform(() => undefined);
+const optional = <T extends z.ZodType>(schema: T) => z.union([schema, blank]).optional();
+const list = <T extends z.ZodType>(schema: T) =>
+  z.union([z.array(schema), z.null()]).optional().transform((v) => v ?? []);
+
 const image = z.string().regex(/^\/images\//, 'Image paths start with /images/');
+const link = z.url();
 
 const settings = defineCollection({
   loader: glob({ base: './src/content/settings', pattern: '*.yml' }),
@@ -17,14 +24,14 @@ const settings = defineCollection({
     address_line2: z.string(),
     phone: z.string(),
     email: z.string(),
-    hours: z.array(z.object({ days: z.string(), time: z.string() })),
-    review_url: z.string().url(),
+    hours: list(z.object({ days: z.string(), time: z.string() })),
+    review_url: link,
     map_query: z.string(),
-    instagram: z.string().url().optional(),
-    facebook: z.string().url().optional(),
-    tiktok: z.string().url().optional(),
-    booking_form_endpoint: z.string().optional(),
-    credit: z.string().optional(),
+    instagram: optional(link),
+    facebook: optional(link),
+    tiktok: optional(link),
+    booking_form_endpoint: optional(z.string()),
+    credit: optional(z.string()),
   }),
 });
 
@@ -32,28 +39,26 @@ const pages = defineCollection({
   loader: glob({ base: './src/content/pages', pattern: '*.md' }),
   schema: z.object({
     title: z.string(),
-    description: z.string().optional(),
-    heading: z.string().optional(),
-    intro: z.string().optional(),
-    award: z.string().optional(),
-    hero_image: image.optional(),
-    image: image.optional(),
-    gallery: z.array(image).default([]),
-    tabs: z
-      .array(
-        z.object({
-          title: z.string(),
-          items: z.array(z.object({ title: z.string(), body: z.string() })).default([]),
-          note: z.string().optional(),
-        }),
-      )
-      .default([]),
+    description: optional(z.string()),
+    heading: optional(z.string()),
+    intro: optional(z.string()),
+    award: optional(z.string()),
+    hero_image: optional(image),
+    image: optional(image),
+    gallery: list(image),
+    tabs: list(
+      z.object({
+        title: z.string(),
+        items: list(z.object({ title: z.string(), answer: optional(z.string()) })),
+        note: optional(z.string()),
+      }),
+    ),
     // Booking form choices
-    sizes: z.array(z.string()).default([]),
-    days: z.array(z.string()).default([]),
-    timelines: z.array(z.string()).default([]),
-    budgets: z.array(z.string()).default([]),
-    consent: z.string().optional(),
+    sizes: list(z.string()),
+    days: list(z.string()),
+    timelines: list(z.string()),
+    budgets: list(z.string()),
+    consent: optional(z.string()),
   }),
 });
 
@@ -62,13 +67,13 @@ const artists = defineCollection({
   schema: z.object({
     name: z.string(),
     short_name: z.string(),
-    role: z.enum(['Tattoo artist', 'Piercer']).default('Tattoo artist'),
-    order: z.number().default(99),
+    role: z.union([z.enum(['Tattoo artist', 'Piercer']), blank]).transform((v) => v ?? 'Tattoo artist'),
+    order: z.union([z.number(), blank]).transform((v) => v ?? 99),
     photo: image,
-    portrait: image.optional(),
-    instagram: z.string().url().optional(),
-    booking_url: z.string().optional(),
-    gallery: z.array(image).default([]),
+    portrait: optional(image),
+    instagram: optional(link),
+    booking_url: optional(z.string()),
+    gallery: list(image),
   }),
 });
 

@@ -26,7 +26,7 @@ const page = (await getEntry('pages', 'aftercare'))!.data;
           {t.items.map((item, j) => (
             <details open={j === 0}>
               <summary>{item.title}</summary>
-              <div class="prose" set:html={md(item.body)} />
+              <div class="prose" set:html={md(item.answer)} />
             </details>
           ))}
           {t.note && <p class="note">{t.note}</p>}

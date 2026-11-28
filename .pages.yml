@@ -1,0 +1,184 @@
+# Pages CMS configuration: https://pagescms.org/docs/configuration/
+# Editors only see what's listed here: text in src/content/ and images in public/images/.
+# Keep fields in step with the schemas in src/content.config.ts, or the site build fails.
+
+media:
+  input: public/images
+  output: /images
+  categories: [image]
+  rename: safe
+
+content:
+  - name: artists
+    label: Artists
+    type: collection
+    path: src/content/artists
+    filename: "{short_name}.md"
+    view:
+      fields: [name, role, order]
+      primary: name
+      sort: [order, name]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: name
+        label: Full name
+        type: string
+        required: true
+      - name: short_name
+        label: Short name
+        description: Shown in the menu and the booking form. Also sets the page address for new artists.
+        type: string
+        required: true
+      - name: role
+        type: select
+        options:
+          values: [Tattoo artist, Piercer]
+      - name: order
+        label: Menu order
+        description: Lower numbers come first.
+        type: number
+        options:
+          min: 1
+      - name: photo
+        label: Team page photo
+        type: image
+        required: true
+        options:
+          path: public/images/artists
+      - name: portrait
+        label: Gallery page photo
+        description: Optional. Uses the team page photo if left empty.
+        type: image
+        options:
+          path: public/images/artists
+      - name: instagram
+        label: Instagram link
+        type: string
+      - name: booking_url
+        label: Booking link
+        description: Optional. Leave empty to send people to the site's booking form.
+        type: string
+      - name: gallery
+        label: Gallery
+        type: image
+        options:
+          multiple: true
+          path: public/images/artists
+      - name: body
+        label: Bio
+        type: rich-text
+        options:
+          media: false
+
+  - name: pages
+    label: Pages
+    type: group
+    items:
+      - name: home
+        label: Home
+        type: file
+        path: src/content/pages/home.md
+        fields:
+          - { name: title, label: Browser tab title, type: string, required: true }
+          - { name: description, label: Search description, type: text }
+          - { name: heading, type: string }
+          - { name: intro, type: text }
+          - { name: award, label: Award line, type: string }
+          - { name: hero_image, label: Top photo, type: image, options: { path: public/images/site } }
+          - { name: gallery, label: Photo row, type: image, options: { multiple: true, path: public/images/site } }
+
+      - name: shop
+        label: The Shop
+        type: file
+        path: src/content/pages/shop.md
+        fields:
+          - { name: title, type: string, required: true }
+          - { name: description, label: Search description, type: text }
+          - { name: intro, type: text }
+          - { name: image, label: Main photo, type: image, options: { path: public/images/site } }
+          - { name: gallery, type: image, options: { multiple: true, path: public/images/shop } }
+
+      - name: aftercare
+        label: Aftercare
+        type: file
+        path: src/content/pages/aftercare.md
+        fields:
+          - { name: title, type: string, required: true }
+          - { name: description, label: Search description, type: text }
+          - { name: heading, type: string }
+          - name: tabs
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{title}"
+            fields:
+              - { name: title, type: string, required: true }
+              - name: items
+                label: Questions
+                type: object
+                list:
+                  collapsible:
+                    collapsed: true
+                    summary: "{title}"
+                fields:
+                  - { name: title, type: string, required: true }
+                  - { name: answer, type: text, description: "Blank line between paragraphs. **Double asterisks** for bold." }
+              - { name: note, label: Note under the questions, type: text }
+
+      - name: events
+        label: Events
+        type: file
+        path: src/content/pages/events.md
+        fields:
+          - { name: title, type: string, required: true }
+          - { name: description, label: Search description, type: text }
+          - { name: heading, type: string }
+          - { name: image, type: image, options: { path: public/images/site } }
+          - { name: body, label: Text, type: rich-text, options: { media: false } }
+
+      - name: book
+        label: Book Now
+        type: file
+        path: src/content/pages/book.md
+        fields:
+          - { name: title, type: string, required: true }
+          - { name: description, label: Search description, type: text }
+          - { name: heading, type: string }
+          - { name: sizes, label: Size choices, type: string, list: true }
+          - { name: days, label: Preferred day choices, type: string, list: true }
+          - { name: timelines, label: Timeline choices, type: string, list: true }
+          - { name: budgets, label: Budget choices, type: string, list: true }
+          - { name: consent, label: Deposit consent text, type: text }
+
+  - name: settings
+    label: Shop info
+    type: file
+    path: src/content/settings/site.yml
+    format: yaml
+    fields:
+      - { name: name, label: Shop name, type: string, required: true }
+      - { name: description, label: Default search description, type: text }
+      - { name: logo, type: image, options: { path: public/images/site } }
+      - { name: address_line1, label: Street address, type: string }
+      - { name: address_line2, label: "City, state, ZIP", type: string }
+      - { name: phone, type: string }
+      - { name: email, type: string }
+      - name: hours
+        type: object
+        list: true
+        fields:
+          - { name: days, type: string }
+          - { name: time, type: string, description: "Write Closed for closed days." }
+      - { name: review_url, label: Google review link, type: string }
+      - { name: map_query, label: Map search, type: string, description: What to search for in the embedded Google map. }
+      - { name: instagram, type: string }
+      - { name: facebook, type: string }
+      - { name: tiktok, label: TikTok, type: string }
+      - name: booking_form_endpoint
+        label: Booking form endpoint
+        description: A form service URL (such as Formspree) that receives booking requests. Leave empty to have the form open the visitor's email app instead.
+        type: string
+      - { name: credit, label: Footer credit, type: string }
