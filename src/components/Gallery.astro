@@ -3,21 +3,31 @@ import { url } from '../lib/url';
 
 interface Props {
   images: string[];
+  /** Whose work, for alt text and labels (e.g. "Sam" or "The shop"). */
   label: string;
+  /** Alt text pattern for each image. */
+  alt?: string;
 }
-const { images, label } = Astro.props;
+const { images, label, alt = `${label}` } = Astro.props;
 ---
 
 <div class="gallery" data-gallery>
-  {
-    images.map((src, i) => (
-      <button type="button" class="thumb" data-index={i} aria-label={`Open ${label} image ${i + 1} of ${images.length}`}>
-        <img src={url(src)} alt="" loading="lazy" decoding="async" />
-      </button>
-    ))
-  }
-  <dialog class="lightbox" aria-label={`${label} images`}>
-    <img alt="" />
+  <ul class="masonry">
+    {
+      images.map((src, i) => (
+        <li>
+          <button type="button" class="thumb" data-index={i} aria-label={`View larger: ${alt}, ${i + 1} of ${images.length}`}>
+            <img src={url(src)} alt="" loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  <dialog class="lightbox" aria-label={`${label}: enlarged image`}>
+    <figure>
+      <img alt="" />
+      <figcaption aria-live="polite"></figcaption>
+    </figure>
     <button type="button" class="close" aria-label="Close">×</button>
     <button type="button" class="prev" aria-label="Previous image">‹</button>
     <button type="button" class="next" aria-label="Next image">›</button>
@@ -29,10 +39,12 @@ const { images, label } = Astro.props;
     const thumbs = [...gallery.querySelectorAll<HTMLButtonElement>('.thumb')];
     const dialog = gallery.querySelector('dialog')!;
     const big = dialog.querySelector('img')!;
+    const caption = dialog.querySelector('figcaption')!;
     let index = 0;
     const show = (i: number) => {
       index = (i + thumbs.length) % thumbs.length;
       big.src = thumbs[index].querySelector('img')!.src;
+      caption.textContent = `${index + 1} of ${thumbs.length}`;
     };
     thumbs.forEach((t, i) =>
       t.addEventListener('click', () => {
@@ -40,67 +52,114 @@ const { images, label } = Astro.props;
         dialog.showModal();
       }),
     );
+    dialog.addEventListener('close', () => thumbs[index].focus());
     dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
     dialog.querySelector('.prev')!.addEventListener('click', () => show(index - 1));
     dialog.querySelector('.next')!.addEventListener('click', () => show(index + 1));
-    dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog || e.target === dialog.querySelector('figure')) dialog.close();
+    });
     dialog.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') show(index - 1);
       if (e.key === 'ArrowRight') show(index + 1);
+    });
+    // Swipe on touch screens
+    let startX = 0;
+    dialog.addEventListener('touchstart', (e) => (startX = e.touches[0].clientX), { passive: true });
+    dialog.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
     });
   });
 </script>
 
 <style>
-  .gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(240px, 45%), 1fr));
-    gap: 10px;
+  /* Masonry columns keep each tattoo's own proportions instead of cropping to squares. */
+  .masonry {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 2 150px;
+    column-gap: 8px;
+  }
+  @media (min-width: 700px) {
+    .masonry {
+      columns: 3;
+    }
+  }
+  @media (min-width: 1100px) {
+    .masonry {
+      columns: 4;
+    }
+  }
+  .masonry li {
+    break-inside: avoid;
+    margin-bottom: 8px;
   }
   .thumb {
+    display: block;
+    width: 100%;
     padding: 0;
     border: 0;
     background: #000;
     cursor: zoom-in;
-    aspect-ratio: 1;
-    overflow: hidden;
   }
   .thumb img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.3s;
+    height: auto;
+    min-height: 120px;
   }
   .thumb:hover img {
-    transform: scale(1.04);
+    opacity: 0.88;
   }
+
   .lightbox {
     max-width: 100vw;
-    max-height: 100vh;
+    max-height: 100dvh;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     padding: 0;
     border: 0;
-    background: rgba(0, 0, 0, 0.92);
+    background: rgba(0, 0, 0, 0.94);
+    color: var(--bone);
   }
   .lightbox::backdrop {
     background: rgba(0, 0, 0, 0.7);
   }
-  .lightbox img {
+  figure {
+    margin: 0;
+    height: 100%;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding: 3.5rem 3.5rem 1rem;
+  }
+  figure img {
     width: 100%;
     height: 100%;
+    min-height: 0;
     object-fit: contain;
-    padding: 3rem 3.5rem;
+  }
+  figcaption {
+    text-align: center;
+    font-size: var(--step--1);
+    color: var(--bone-dim);
+    padding-top: 0.75rem;
   }
   .lightbox button {
     position: absolute;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
     background: none;
     border: 0;
-    color: var(--cream);
-    font-size: 2.5rem;
+    color: var(--gold);
+    font-size: 2.6rem;
     line-height: 1;
     cursor: pointer;
-    padding: 0.5rem 0.9rem;
+  }
+  .lightbox button:hover {
+    color: var(--gold-hi);
   }
   .close {
     top: 0.5rem;
@@ -110,12 +169,22 @@ const { images, label } = Astro.props;
   .next {
     top: 50%;
     transform: translateY(-50%);
-    font-size: 3.5rem !important;
   }
   .prev {
-    left: 0;
+    left: 0.25rem;
   }
   .next {
-    right: 0;
+    right: 0.25rem;
+  }
+  @media (max-width: 600px) {
+    figure {
+      padding: 3.5rem 0.5rem 1rem;
+    }
+    .prev,
+    .next {
+      top: auto;
+      bottom: 0.25rem;
+      transform: none;
+    }
   }
 </style>

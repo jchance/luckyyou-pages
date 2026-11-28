@@ -5,77 +5,159 @@ import Gallery from '../../components/Gallery.astro';
 import { url } from '../../lib/url';
 
 export async function getStaticPaths() {
-  const artists = await getCollection('artists');
-  return artists.map((artist) => ({ params: { slug: artist.id }, props: { artist } }));
+  const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
+  return artists.map((artist, i) => ({
+    params: { slug: artist.id },
+    props: { artist, next: artists[(i + 1) % artists.length] },
+  }));
 }
 
-const { artist } = Astro.props;
+const { artist, next } = Astro.props;
 const a = artist.data;
 const { Content } = await render(artist);
+const external = Boolean(a.booking_url);
 const booking = a.booking_url || `/book/?artist=${encodeURIComponent(a.short_name)}`;
+const handle = a.instagram?.match(/instagram\.com\/([^/?#]+)/)?.[1];
 ---
 
-<Base title={a.short_name} description={`${a.name}, ${a.role.toLowerCase()} at Lucky You Tattoo Emporium in Griffin, GA. See their work and book an appointment.`}>
-  <div class="paper">
-    <div class="wrap">
-      <section class="profile">
-        <img src={url(a.portrait ?? a.photo)} alt={a.name} />
-        <div class="info">
-          <h1>{a.name}</h1>
-          <div class="bio prose"><Content /></div>
-          <div class="links">
-            {a.instagram && <a class="btn btn-outline-green" href={a.instagram} target="_blank" rel="noopener">Instagram ›</a>}
-            <a class="btn btn-green" href={url(booking)} target={a.booking_url ? '_blank' : undefined} rel="noopener">Book Appt</a>
-          </div>
-        </div>
-      </section>
-      <Gallery images={a.gallery} label={a.short_name} />
+<Base
+  title={a.short_name}
+  description={`${a.name}, ${a.role.toLowerCase()} at Lucky You Tattoo Emporium in Griffin, GA. See their work and book an appointment.`}
+>
+  <section class="profile wrap">
+    <img class="portrait" src={url(a.portrait ?? a.photo)} alt={a.name} />
+    <div class="info">
+      <h1>{a.name}</h1>
+      <p class="role">{a.role}</p>
+      <div class="bio prose"><Content /></div>
+      <div class="links">
+        <a class="btn btn-gold" href={url(booking)} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+          Book with {a.short_name}
+        </a>
+        {a.instagram && (
+          <a class="btn btn-line" href={a.instagram} target="_blank" rel="noopener">
+            {handle ? `@${handle}` : 'Instagram'}
+          </a>
+        )}
+      </div>
     </div>
+  </section>
+
+  <section class="work wrap" aria-label={`${a.short_name}'s work`}>
+    <Gallery images={a.gallery} label={a.short_name} alt={`Work by ${a.short_name}`} />
+  </section>
+
+  {
+    next.id !== artist.id && (
+      <nav class="next wrap" aria-label="Next artist">
+        <a href={url(`/artists/${next.id}/`)}>
+          <img src={url(next.data.photo)} alt="" loading="lazy" />
+          <span>
+            <small>Next artist</small>
+            <strong>{next.data.name}</strong>
+          </span>
+        </a>
+      </nav>
+    )
+  }
+
+  <div class="sticky-book">
+    <a class="btn btn-gold" href={url(booking)} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+      Book with {a.short_name}
+    </a>
   </div>
 </Base>
 
 <style>
-  .paper {
-    background: var(--paper);
-    padding: 2rem 0 3rem;
-  }
   .profile {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    background: var(--brown);
-    margin-bottom: 10px;
+    gap: 2rem;
+    padding: clamp(2rem, 5vw, 3.5rem) 0 2.5rem;
   }
-  .profile img {
+  .portrait {
     width: 100%;
     aspect-ratio: 4 / 5;
     object-fit: cover;
-  }
-  .info {
-    display: flex;
-    flex-direction: column;
-    padding: 2rem;
+    outline: 1px solid var(--rule);
+    outline-offset: 6px;
   }
   h1 {
-    font-size: clamp(2.2rem, 5vw, 3rem);
+    font-size: var(--step-5);
+  }
+  .role {
+    color: var(--bone-dim);
+    margin-bottom: 1.5rem;
   }
   .bio {
-    font-size: 0.9rem;
-    flex: 1;
+    font-size: var(--step-1);
+    margin-bottom: 2rem;
   }
   .links {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
-    margin-top: 1.5rem;
+    gap: 0.75rem;
   }
-  @media (min-width: 760px) {
+  @media (min-width: 800px) {
     .profile {
-      grid-template-columns: 1fr 2fr;
+      grid-template-columns: minmax(260px, 1fr) 2fr;
+      align-items: end;
+      gap: 3rem;
     }
-    .profile img {
-      aspect-ratio: auto;
-      height: 100%;
-      max-height: 480px;
+    .portrait {
+      max-height: 520px;
+    }
+  }
+
+  .work {
+    padding-bottom: 3rem;
+  }
+
+  .next {
+    padding-bottom: 1rem;
+  }
+  .next a {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--rule);
+    text-decoration: none;
+  }
+  .next img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+  .next small {
+    display: block;
+    color: var(--bone-dim);
+    font-size: var(--step--1);
+  }
+  .next strong {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: var(--step-3);
+    color: var(--gold);
+  }
+  .next a:hover strong {
+    color: var(--gold-hi);
+  }
+
+  /* On phones, keep a booking button in reach while scrolling a long gallery */
+  .sticky-book {
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    padding: 0.75rem var(--gutter);
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.85) 35%);
+  }
+  .sticky-book .btn {
+    width: 100%;
+  }
+  @media (min-width: 800px) {
+    .sticky-book {
+      display: none;
     }
   }
 </style>

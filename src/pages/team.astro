@@ -6,49 +6,78 @@ import { url } from '../lib/url';
 const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Base title="The Team" description="Meet the tattoo artists and piercer at Lucky You Tattoo Emporium in Griffin, GA.">
+<Base title="The team" description="Meet the tattoo artists and piercer at Lucky You Tattoo Emporium in Griffin, GA, and see their work.">
   <div class="wrap page-head">
-    <h1 class="section-title">Meet Our Team</h1>
+    <h1>Meet the team</h1>
+    <p>Pick an artist to see their work and book with them.</p>
   </div>
-  <div class="wrap team">
+  <ul class="wrap team">
     {
       artists.map((a) => (
-        <article class="card">
-          <img src={url(a.data.photo)} alt={a.data.name} loading="lazy" />
-          <h2>{a.data.name}</h2>
-          <p class="role">{a.data.role}</p>
-          <a class="btn btn-outline" href={url(`/artists/${a.id}/`)}>View work</a>
-        </article>
+        <li>
+          <a href={url(`/artists/${a.id}/`)}>
+            <span class="photos">
+              <img class="photo" src={url(a.data.photo)} alt="" loading="lazy" />
+              {a.data.gallery.slice(0, 3).map((src) => (
+                <img class="piece" src={url(src)} alt="" loading="lazy" />
+              ))}
+            </span>
+            <strong>{a.data.name}</strong>
+            <span class="role">{a.data.role}</span>
+          </a>
+        </li>
       ))
     }
-  </div>
+  </ul>
 </Base>
 
 <style>
   .team {
+    list-style: none;
+    padding: 0 0 4rem;
+    margin-block: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 2.5rem 2rem;
-    padding-bottom: 4rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+    gap: 3rem 2rem;
   }
-  .card {
-    text-align: center;
+  .team a {
+    display: block;
+    text-decoration: none;
   }
-  .card img {
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    object-fit: cover;
+  /* The artist's photo with three of their pieces beside it */
+  .photos {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 4px;
+    aspect-ratio: 4 / 3.4;
     margin-bottom: 1rem;
   }
-  h2 {
-    font-size: 1.4rem;
-    margin-bottom: 0.1rem;
+  .photos img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+  }
+  .photo {
+    grid-row: 1 / 4;
+  }
+  strong {
+    display: block;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: var(--step-3);
+    color: var(--gold);
+    line-height: 1.1;
+  }
+  .team a:hover strong {
+    color: var(--gold-hi);
+    text-decoration: underline;
+    text-decoration-color: var(--green);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
   }
   .role {
-    margin: 0 0 1rem;
-    font-size: 0.85rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--gold);
+    color: var(--bone-dim);
   }
 </style>
