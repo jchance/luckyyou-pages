@@ -90,7 +90,16 @@ const events = defineCollection({
     location: optional(z.string()),
     link: optional(link),
     link_label: optional(z.string()),
-  }),
+  })
+    // The CMS can't stop an end time earlier than the start (say, after only the start date
+    // was changed). Ignore that end rather than fail the build, so the event still shows correctly.
+    .transform((e) => {
+      if (!e.end) return e;
+      const end = e.end.includes('T') ? e.end : `${e.end}T23:59`;
+      if (end >= e.start) return e;
+      console.warn(`[events] "${e.title}" ends (${e.end}) before it starts (${e.start}); ignoring the end time.`);
+      return { ...e, end: undefined };
+    }),
 });
 
 export const collections = { settings, pages, artists, events };
