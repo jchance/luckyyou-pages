@@ -2,7 +2,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import Clover from '../components/Clover.astro';
 import Contact from '../components/Contact.astro';
-import { url, absolute } from '../lib/url';
+import { url, absolute, mdInline } from '../lib/url';
 import '../styles/global.css';
 
 interface Props {
@@ -106,7 +106,7 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
     {contact && <Contact />}
 
     <footer class="site-footer">
-      <p>© {new Date().getFullYear()} {site.name}. {site.credit}</p>
+      <p>© {new Date().getFullYear()} {site.name}. <Fragment set:html={mdInline(site.credit)} /></p>
     </footer>
 
     <script>

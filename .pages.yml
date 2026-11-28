@@ -241,4 +241,4 @@ content:
       - { name: instagram, type: string }
       - { name: facebook, type: string }
       - { name: tiktok, label: TikTok, type: string }
-      - { name: credit, label: Footer credit, type: string }
+      - { name: credit, label: Footer credit, type: string, description: "For a link, write [Atomic Van](https://atomicvan.com)." }

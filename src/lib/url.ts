@@ -13,6 +13,12 @@ export function absolute(path: string, site: URL | undefined): string {
   return new URL(url(path), site).toString();
 }
 
+/** Render one line of Markdown (links, bold) from a CMS field, without a wrapping paragraph.
+ *  Simple HTML such as <a href="..."> passes through, since only shop editors write these fields. */
+export function mdInline(text: string | undefined): string {
+  return text ? (marked.parseInline(text, { async: false }) as string) : '';
+}
+
 /** Render a short Markdown string from a CMS text field. */
 export function md(text: string | undefined): string {
   return text ? (marked.parse(text, { async: false }) as string) : '';
