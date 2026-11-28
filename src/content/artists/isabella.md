@@ -3,6 +3,9 @@ name: Isabella Lena
 short_name: Isabella
 role: Tattoo artist
 order: 5
+styles:
+  - Blackwork
+  - Illustrative
 photo: /images/artists/isabella/photo.jpg
 instagram: https://www.instagram.com/tattoosbyisabella/
 booking_url: https://venue.ink/@silkfuneral

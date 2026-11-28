@@ -3,6 +3,10 @@ name: Sam Ramsey
 short_name: Sam
 role: Tattoo artist
 order: 1
+styles:
+  - Traditional
+  - Neotraditional
+  - Coverups
 photo: /images/artists/sam/photo.jpg
 portrait: /images/artists/sam/portrait.jpg
 instagram: https://www.instagram.com/2.can.sam/

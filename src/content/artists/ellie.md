@@ -3,6 +3,9 @@ name: Ellie Chase-Ramsey
 short_name: Ellie
 role: Tattoo artist
 order: 2
+styles:
+  - Neotraditional
+  - Blackwork
 photo: /images/artists/ellie/photo.jpg
 portrait: /images/artists/ellie/portrait.jpg
 instagram: https://www.instagram.com/xtoughtittytattoox/

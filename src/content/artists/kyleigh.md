@@ -3,6 +3,9 @@ name: Kyleigh Smith
 short_name: Kyleigh
 role: Tattoo artist
 order: 3
+styles:
+  - Illustrative
+  - Fine line
 photo: /images/artists/kyleigh/photo.jpg
 instagram: https://www.instagram.com/magnolia.inks/
 booking_url: https://venue.ink/@magnolia.inks

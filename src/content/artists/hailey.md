@@ -3,6 +3,9 @@ name: Hailey Collins
 short_name: Hailey
 role: Tattoo artist
 order: 4
+styles:
+  - Traditional
+  - Color
 photo: /images/artists/hailey/photo.jpg
 instagram: https://www.instagram.com/hailyeahtattoos/
 booking_url: https://venue.ink/@hailyeahtattoos
