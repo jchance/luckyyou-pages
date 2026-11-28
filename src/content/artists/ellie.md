@@ -1,7 +1,7 @@
 ---
 name: Ellie Chase-Ramsey
 short_name: Ellie
-role: Tattoo artist
+role: Owner / Tatto Artist
 order: 2
 photo: /images/artists/ellie/photo.jpg
 portrait: /images/artists/ellie/portrait.jpg
@@ -66,5 +66,4 @@ gallery:
   - /images/artists/ellie/ellie-056.jpg
   - /images/artists/ellie/ellie-057.jpg
 ---
-
 Bio coming soon!
