@@ -1,7 +1,7 @@
 ---
 name: Sam Ramsey
 short_name: Sam
-role: Tattoo artist
+role: Owner / Tatto Artist
 order: 1
 photo: /images/artists/sam/photo.jpg
 portrait: /images/artists/sam/portrait.jpg
@@ -109,5 +109,4 @@ gallery:
   - /images/artists/sam/sam-099.jpg
   - /images/artists/sam/sam-100.jpg
 ---
-
 Bio coming soon!
