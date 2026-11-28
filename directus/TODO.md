@@ -53,3 +53,7 @@ Artists don't use email, so owners need a link they can text.
 ## 9. Add the site's pages
 
 - [ ] The prototype has no pages collection yet, for anyone, admin included. Add one matching the site's pages (home, shop, aftercare, events, book) and their fields from content.config.ts (title, description, heading, intro, award, image, gallery, aftercare tabs), import the current content, and give owners edit access. Artists get read only.
+
+## 10. Draft / Published status
+
+- [ ] Add a status field (Draft / Published) to artists, events and pages, so an unannounced event or a new artist who isn't ready can be saved without showing on the site. Default new items to Draft. When the site reads from Directus, it shows only Published items. Decide whether artists can publish their own profile changes or only owners can.
