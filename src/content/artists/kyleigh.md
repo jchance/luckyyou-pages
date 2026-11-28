@@ -4,11 +4,11 @@ short_name: Kyleigh
 role: Tattoo Artist
 order: 3
 styles:
-  - Illustrative
-  - Fine line
+  - Neotraditional
 photo: /images/artists/kyleigh/photo.jpg
 links:
   - https://www.instagram.com/magnolia.inks/
+  - https://www.tiktok.com/@mc.krabs
 booking_url: https://venue.ink/@magnolia.inks
 gallery:
   - /images/artists/kyleigh/kyleigh-001.jpg

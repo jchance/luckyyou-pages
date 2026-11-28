@@ -4,11 +4,12 @@ short_name: Isabella
 role: Tattoo Artist
 order: 5
 styles:
-  - Blackwork
-  - Illustrative
+  - Color realism
+  - Black and grey realism
 photo: /images/artists/isabella/photo.jpg
 links:
   - https://www.instagram.com/tattoosbyisabella/
+  - https://www.tiktok.com/@tattoosbyisabella
 booking_url: https://venue.ink/@silkfuneral
 gallery:
   - /images/artists/isabella/isabella-001.jpg

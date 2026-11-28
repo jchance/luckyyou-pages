@@ -4,15 +4,14 @@ short_name: Sam
 role: Owner / Tattoo Artist
 order: 1
 styles:
-  - Traditional
-  - Neotraditional
+  - New-school traditional
+  - Color illustration
   - Coverups
 photo: /images/artists/sam/photo.jpg
 portrait: /images/artists/sam/portrait.jpg
 links:
   - https://www.instagram.com/2.can.sam/
-  - https://www.tiktok.com/@luckyyoutattooemporium
-  - https://www.facebook.com/profile.php?id=61575699064482
+  - https://www.tiktok.com/@2.can.sam
 booking_url: https://venue.ink/@2.can.sam
 gallery:
   - /images/artists/sam/sam-001.jpg

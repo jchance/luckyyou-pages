@@ -4,11 +4,13 @@ short_name: Hailey
 role: Tattoo Artist
 order: 4
 styles:
-  - Traditional
-  - Color
+  - Neotraditional
+  - Color illustration
+  - Blackwork
 photo: /images/artists/hailey/photo.jpg
 links:
   - https://www.instagram.com/hailyeahtattoos/
+  - https://www.tiktok.com/@hailyeahtattoos
 booking_url: https://venue.ink/@hailyeahtattoos
 gallery:
   - /images/artists/hailey/hailey-001.jpg

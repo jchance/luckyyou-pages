@@ -4,14 +4,15 @@ short_name: Ellie
 role: Owner / Tattoo Artist
 order: 2
 styles:
-  - Neotraditional
-  - Blackwork
+  - Black and grey realism
+  - Neotraditional color
+  - Illustrative blackwork
+  - Coverups
 photo: /images/artists/ellie/photo.jpg
 portrait: /images/artists/ellie/portrait.jpg
 links:
   - https://www.instagram.com/xtoughtittytattoox/
-  - https://www.tiktok.com/@luckyyoutattooemporium
-  - https://www.facebook.com/profile.php?id=61575699064482
+  - https://www.tiktok.com/@xtoughtittytattoox
 booking_url: https://venue.ink/@xtoughtittytattoox
 gallery:
   - /images/artists/ellie/ellie-001.jpg
