@@ -30,7 +30,7 @@ const links = [
   {
     links.map((l) => (
       <li>
-        <a href={l.href} aria-label={l.name} target="_blank" rel="noopener">
+        <a href={l.href} aria-label={`${site.name} on ${l.name}`} target="_blank" rel="noopener">
           <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d={l.path} />
           </svg>
@@ -43,16 +43,19 @@ const links = [
 <style>
   .social {
     display: flex;
-    gap: 0.9rem;
+    gap: 0.25rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
   .social a {
-    display: block;
-    color: var(--cream);
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--bone);
   }
   .social a:hover {
-    color: var(--green);
+    color: var(--gold-hi);
   }
 </style>

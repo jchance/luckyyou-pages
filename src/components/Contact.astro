@@ -1,91 +1,108 @@
 ---
 import { getEntry } from 'astro:content';
 import Social from './Social.astro';
-import { url } from '../lib/url';
+import Clover from './Clover.astro';
 
 const site = (await getEntry('settings', 'site'))!.data;
 const tel = 'tel:' + site.phone.replace(/[^\d+]/g, '');
 const map = 'https://www.google.com/maps?output=embed&q=' + encodeURIComponent(site.map_query);
+const directions = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(site.map_query);
 ---
 
-<section class="contact" id="contact">
+<section class="visit" aria-labelledby="visit-title">
   <div class="wrap">
-    <h2 class="section-title">Contact Us</h2>
+    <div class="clover"><Clover size={26} /></div>
     <div class="grid">
-      <div>
-        <h3>Visit or Contact Us</h3>
-        <p>{site.address_line1}<br />{site.address_line2}</p>
-        <p>
-          <a href={`mailto:${site.email}`}>{site.email}</a><br />
-          <a href={tel}>{site.phone}</a>
+      <div class="lead">
+        <h2 id="visit-title">Come see us</h2>
+        <p class="address">
+          {site.address_line1}<br />{site.address_line2}
         </p>
+        <a class="btn btn-line" href={directions} target="_blank" rel="noopener">Get directions</a>
       </div>
       <div>
-        <h3>Shop Hours</h3>
-        <p>
+        <h3>Hours</h3>
+        <dl class="hours">
           {
-            site.hours.map((h) =>
-              h.time.toLowerCase() === 'closed' ? (
-                <span class="row">
-                  <strong>Closed</strong> {h.days}
-                </span>
-              ) : (
-                <span class="row">
-                  {h.days} <strong>{h.time}</strong>
-                </span>
-              ),
-            )
+            site.hours.map((h) => (
+              <div class:list={{ closed: h.time.toLowerCase() === 'closed' }}>
+                <dt>{h.days}</dt>
+                <dd>{h.time}</dd>
+              </div>
+            ))
           }
-        </p>
-        <a class="btn btn-gold" href={site.review_url} target="_blank" rel="noopener">Leave us a review</a>
+        </dl>
       </div>
-      <div class="brand">
-        <img src={url(site.logo)} alt={site.name} width="220" height="115" loading="lazy" />
-        <Social size={26} />
+      <div>
+        <h3>Get in touch</h3>
+        <p>
+          <a href={tel}>{site.phone}</a><br />
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
+        <Social size={22} />
+        <p class="review"><a href={site.review_url} target="_blank" rel="noopener">Leave us a Google review</a></p>
       </div>
     </div>
   </div>
-  <iframe
-    class="map"
-    title={`Map to ${site.name}`}
-    src={map}
-    loading="lazy"
-    referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <iframe class="map" title={`Map to ${site.name}`} src={map} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
 </section>
 
 <style>
-  .contact {
-    padding: 3rem 0 0;
-    background: var(--brown);
+  .visit {
+    padding-top: clamp(3rem, 7vw, 5rem);
+    background: var(--ink);
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 2rem;
-    padding-bottom: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 2.5rem;
+    padding: 2.5rem 0 3.5rem;
+  }
+  h2 {
+    font-size: var(--step-4);
   }
   h3 {
-    font-size: 1rem;
+    font-family: var(--sans);
     font-weight: 700;
+    font-size: var(--step-0);
+    color: var(--bone);
+    margin-bottom: 0.75rem;
   }
-  p {
-    margin: 0 0 1rem;
-    font-size: 0.95rem;
+  .address {
+    font-size: var(--step-1);
+    line-height: 1.4;
   }
-  .row {
-    display: block;
+  .hours {
+    margin: 0;
   }
-  .brand {
+  .hours div {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
     gap: 1rem;
-    align-items: flex-start;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .hours dt {
+    margin: 0;
+  }
+  .hours dd {
+    margin: 0;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .hours .closed dd {
+    color: var(--bone-dim);
+    font-weight: 400;
+  }
+  .review {
+    margin-top: 1rem;
+    font-size: 0.95rem;
   }
   .map {
     display: block;
     width: 100%;
-    height: 320px;
+    height: 340px;
     border: 0;
-    filter: grayscale(0.4);
+    filter: grayscale(1) contrast(0.95) brightness(0.85);
   }
 </style>

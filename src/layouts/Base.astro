@@ -8,7 +8,7 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
-  /** Skip the shared contact section at the bottom (the booking page has its own). */
+  /** Skip the shared visit section at the bottom (the booking page has its own). */
   contact?: boolean;
 }
 
@@ -20,7 +20,8 @@ const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const ogImage = absolute('/images/site/og-image.jpg', Astro.site);
 const path = Astro.url.pathname.replace(/\/$/, '');
-const active = (href: string) => path === url(href).replace(/\/$/, '');
+const current = (href: string) => (path === url(href).replace(/\/$/, '') ? 'page' : undefined);
+const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/, ''));
 ---
 
 <!doctype html>
@@ -32,6 +33,7 @@ const active = (href: string) => path === url(href).replace(/\/$/, '');
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={url('/favicon.png')} type="image/png" />
+    <meta name="theme-color" content="#1c1912" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
@@ -48,28 +50,30 @@ const active = (href: string) => path === url(href).replace(/\/$/, '');
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Hepta+Slab:wght@400;700&family=Manrope:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Rye&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to Main Content</a>
+    <a class="skip" href="#main">Skip to main content</a>
     <header class="site-header">
       <div class="bar">
-        <a class="logo" href={url('/')}>
-          <img src={url(site.logo)} alt={site.name} width="150" height="79" />
+        <a class="logo" href={url('/')} aria-label={`${site.name} home`}>
+          <img src={url(site.logo)} alt="" width="176" height="92" />
         </a>
         <details class="menu">
           <summary aria-label="Menu"><span></span><span></span><span></span></summary>
           <nav aria-label="Main">
             <ul class="nav">
               <li class="has-sub">
-                <span class="top">Artist Galleries</span>
+                <a class="top" href={url('/team/')} aria-current={current('/team/')} data-active={inSection('/artists/') || undefined}>
+                  Artists
+                </a>
                 <ul class="sub">
                   {
                     artists.map((a) => (
                       <li>
-                        <a href={url(`/artists/${a.id}/`)} aria-current={active(`/artists/${a.id}/`) ? 'page' : undefined}>
+                        <a href={url(`/artists/${a.id}/`)} aria-current={current(`/artists/${a.id}/`)}>
                           {a.data.short_name}
                         </a>
                       </li>
@@ -77,17 +81,11 @@ const active = (href: string) => path === url(href).replace(/\/$/, '');
                   }
                 </ul>
               </li>
-              <li><a class="top" href={url('/team/')} aria-current={active('/team/') ? 'page' : undefined}>The Team</a></li>
-              <li><a class="top" href={url('/shop/')} aria-current={active('/shop/') ? 'page' : undefined}>The Shop</a></li>
-              <li class="has-sub">
-                <span class="top">Info</span>
-                <ul class="sub">
-                  <li><a href={url('/aftercare/')}>Aftercare</a></li>
-                  <li><a href={url('/events/')}>Events</a></li>
-                </ul>
-              </li>
-              <li><a class="top" href={url('/book/')} aria-current={active('/book/') ? 'page' : undefined}>Book Now</a></li>
+              <li><a class="top" href={url('/shop/')} aria-current={current('/shop/')}>The shop</a></li>
+              <li><a class="top" href={url('/aftercare/')} aria-current={current('/aftercare/')}>Aftercare</a></li>
+              <li><a class="top" href={url('/events/')} aria-current={current('/events/')}>Events</a></li>
             </ul>
+            <a class="btn btn-gold book" href={url('/book/')} aria-current={current('/book/')}>Book now</a>
             <Social size={20} />
           </nav>
         </details>
@@ -101,13 +99,13 @@ const active = (href: string) => path === url(href).replace(/\/$/, '');
     {contact && <Contact />}
 
     <footer class="site-footer">
-      <p>© {new Date().getFullYear()}. {site.name}. {site.credit}</p>
+      <p>© {new Date().getFullYear()} {site.name}. {site.credit}</p>
     </footer>
 
     <script>
-      // Open the menu on wide screens, where it is a plain nav bar.
+      // On wide screens the menu is a plain nav bar, so keep it open.
       const menu = document.querySelector<HTMLDetailsElement>('.menu');
-      const wide = window.matchMedia('(min-width: 900px)');
+      const wide = window.matchMedia('(min-width: 960px)');
       const sync = () => menu && (menu.open = wide.matches);
       sync();
       wide.addEventListener('change', sync);
@@ -120,16 +118,17 @@ const active = (href: string) => path === url(href).replace(/\/$/, '');
     position: sticky;
     top: 0;
     z-index: 50;
-    background: var(--black);
+    background: #000;
+    border-bottom: 1px solid var(--rule);
   }
   .bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    width: min(1200px, 100% - 2rem);
+    width: min(1280px, 100% - 2 * var(--gutter));
     margin-inline: auto;
-    min-height: 88px;
+    min-height: 84px;
   }
   .logo img {
     width: 150px;
@@ -139,8 +138,8 @@ const active = (href: string) => path === url(href).replace(/\/$/, '');
     list-style: none;
     cursor: pointer;
     display: grid;
-    gap: 5px;
-    padding: 0.5rem;
+    gap: 6px;
+    padding: 0.75rem 0.5rem;
   }
   .menu summary::-webkit-details-marker {
     display: none;
@@ -149,46 +148,63 @@ const active = (href: string) => path === url(href).replace(/\/$/, '');
     display: block;
     width: 26px;
     height: 2px;
-    background: var(--cream);
+    background: var(--gold);
   }
   nav {
     position: absolute;
     left: 0;
     right: 0;
     top: 100%;
-    background: var(--black);
-    padding: 1rem 1.25rem 1.5rem;
-    border-top: 1px solid var(--brown-2);
+    max-height: calc(100vh - 84px);
+    overflow-y: auto;
+    background: #000;
+    padding: 1rem var(--gutter) 2rem;
+    border-bottom: 1px solid var(--rule);
   }
   .nav {
     list-style: none;
-    margin: 0 0 1rem;
+    margin: 0 0 1.25rem;
     padding: 0;
   }
-  .nav .top,
-  .sub a {
+  .nav .top {
     display: block;
-    font-family: var(--serif);
-    font-size: 0.95rem;
-    text-transform: uppercase;
+    font-family: var(--display);
+    font-size: 1.6rem;
+    color: var(--gold);
     text-decoration: none;
-    padding: 0.4rem 0;
+    padding: 0.35rem 0;
   }
   .sub {
     list-style: none;
-    padding: 0 0 0.5rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    padding: 0 0 0.75rem;
     margin: 0;
   }
   .sub a {
-    text-transform: none;
-    color: rgba(242, 230, 216, 0.85);
+    display: block;
+    padding: 0.3rem 0;
+    text-decoration: none;
+    color: var(--bone);
   }
-  a:hover,
-  [aria-current='page'] {
-    color: var(--green);
+  .book {
+    width: 100%;
+    margin-bottom: 1.5rem;
+  }
+  [aria-current='page']:not(.btn),
+  [data-active] {
+    color: var(--gold-hi);
+    text-decoration: underline;
+    text-decoration-color: var(--green);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 960px) {
+    .logo img {
+      width: 176px;
+    }
     .menu summary {
       display: none;
     }
@@ -196,47 +212,59 @@ const active = (href: string) => path === url(href).replace(/\/$/, '');
       position: static;
       display: flex;
       align-items: center;
-      gap: 2rem;
+      gap: 1.75rem;
       padding: 0;
       border: 0;
       background: none;
+      overflow: visible;
+      max-height: none;
     }
     .nav {
       display: flex;
-      gap: 1.5rem;
+      gap: 1.75rem;
       margin: 0;
     }
     .nav > li {
       position: relative;
     }
     .nav .top {
-      font-size: 0.9rem;
-      padding: 2rem 0;
-      cursor: default;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--bone);
+      padding: 1.9rem 0;
     }
-    a.top {
-      cursor: pointer;
+    .nav .top:hover {
+      color: var(--gold-hi);
     }
     .sub {
       display: none;
       position: absolute;
       top: 100%;
       left: -1rem;
-      min-width: 170px;
-      background: var(--black);
+      min-width: 180px;
+      background: #000;
+      border: 1px solid var(--rule);
+      border-top: 0;
       padding: 0.5rem 1rem 0.75rem;
+      flex-direction: column;
     }
     .has-sub:hover .sub,
     .has-sub:focus-within .sub {
-      display: block;
+      display: flex;
+    }
+    .book {
+      width: auto;
+      margin: 0;
     }
   }
 
   .site-footer {
-    background: var(--black);
+    background: #000;
+    color: var(--bone-dim);
     text-align: center;
-    font-size: 0.8rem;
-    padding: 1.25rem 1rem;
+    font-size: var(--step--1);
+    padding: 1.25rem var(--gutter);
   }
   .site-footer p {
     margin: 0;

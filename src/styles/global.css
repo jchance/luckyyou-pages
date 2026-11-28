@@ -1,16 +1,31 @@
+/* Design tokens: a gilded shop sign. Gold leaf on black, with the shop's green clover. */
 :root {
-  --black: #000;
-  --brown: #332a1b;
-  --brown-2: #403522;
-  --cream: #f2e6d8;
-  --paper: #efe3d2;
-  --gold: #b3954a;
-  --green: #4caf3b;
-  --green-dark: #3d9130;
-  --line: rgba(242, 230, 216, 0.35);
-  --serif: 'Hepta Slab', Georgia, serif;
+  --ink: #1c1912;
+  --ink-2: #26221a;
+  --ink-3: #322c21;
+  --bone: #ece2cc;
+  --bone-dim: #b9ae96;
+  --gold: #c9a44c;
+  --gold-hi: #e3c473;
+  --gold-lo: #8c7233;
+  --green: #5aae3e;
+  --red: #a1302a;
+  --rule: rgba(201, 164, 76, 0.35);
+
+  --display: 'Rye', 'Hepta Slab', Georgia, serif;
   --sans: 'Manrope', system-ui, sans-serif;
-  --wrap: 1100px;
+
+  /* Type scale (1.25) */
+  --step--1: 0.8rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.563rem;
+  --step-3: 1.953rem;
+  --step-4: clamp(2.2rem, 4.5vw, 3.05rem);
+  --step-5: clamp(2.6rem, 6vw, 4.2rem);
+
+  --wrap: 1180px;
+  --gutter: clamp(1rem, 3vw, 2rem);
 }
 
 *,
@@ -22,14 +37,26 @@
 html {
   scroll-behavior: smooth;
 }
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
 
 body {
   margin: 0;
-  background: var(--brown);
-  color: var(--cream);
+  background: var(--ink);
+  color: var(--bone);
   font-family: var(--sans);
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: var(--step-0);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
 }
 
 img {
@@ -39,19 +66,35 @@ img {
 
 a {
   color: inherit;
+  text-decoration-color: var(--gold-lo);
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  color: var(--gold-hi);
+}
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-weight: 400;
-  line-height: 1.2;
-  margin: 0 0 0.5em;
+  line-height: 1.1;
+  margin: 0 0 0.4em;
+  color: var(--gold);
+  letter-spacing: 0.01em;
+}
+
+p {
+  margin: 0 0 1em;
 }
 
 .wrap {
-  width: min(var(--wrap), 100% - 2rem);
+  width: min(var(--wrap), 100% - 2 * var(--gutter));
   margin-inline: auto;
 }
 
@@ -62,83 +105,76 @@ h3 {
 .skip:focus {
   left: 1rem;
   top: 1rem;
-  background: var(--cream);
-  color: var(--black);
+  background: var(--bone);
+  color: var(--ink);
   padding: 0.5rem 1rem;
   z-index: 100;
 }
 
 /* Buttons */
 .btn {
-  display: inline-block;
-  padding: 0.85rem 1.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.7rem 1.5rem;
   font-family: var(--sans);
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
+  font-weight: 700;
   text-decoration: none;
-  border: 1px solid transparent;
+  border: 2px solid transparent;
+  border-radius: 2px;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-}
-.btn-green {
-  background: var(--green);
-  color: var(--black);
-}
-.btn-green:hover {
-  background: var(--green-dark);
-}
-.btn-outline {
-  border-color: var(--cream);
-  color: var(--cream);
-  background: transparent;
-}
-.btn-outline:hover {
-  background: var(--cream);
-  color: var(--black);
 }
 .btn-gold {
   background: var(--gold);
-  color: var(--cream);
+  color: var(--ink);
 }
 .btn-gold:hover {
-  filter: brightness(1.1);
+  background: var(--gold-hi);
+  color: var(--ink);
 }
-.btn-outline-green {
-  border-color: var(--green);
-  color: var(--green);
+.btn-line {
+  border-color: var(--gold-lo);
+  color: var(--bone);
+  background: transparent;
 }
-.btn-outline-green:hover {
-  background: var(--green);
-  color: var(--black);
+.btn-line:hover {
+  border-color: var(--gold);
+  color: var(--gold-hi);
 }
 
-/* Section titles in the Wix style: spaced caps with a rule */
-.section-title {
-  text-align: center;
-  font-family: var(--serif);
-  font-size: clamp(1.6rem, 3vw, 2rem);
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 2rem;
+/* The shop's four-leaf clover, used as a divider between major sections */
+.clover {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--green);
 }
-.section-title::before {
-  content: '∴';
-  display: block;
-  color: var(--gold);
-  letter-spacing: 0;
-  font-size: 1.2rem;
+.clover::before,
+.clover::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
 }
 
 .page-head {
-  padding: 3rem 0 1rem;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0 1.5rem;
 }
 .page-head h1 {
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-size: var(--step-5);
+}
+.page-head p {
+  max-width: 60ch;
+  color: var(--bone-dim);
+  font-size: var(--step-1);
 }
 
-.prose p {
-  margin: 0 0 1em;
+.prose {
+  max-width: 68ch;
+}
+.prose p:last-child {
+  margin-bottom: 0;
 }
