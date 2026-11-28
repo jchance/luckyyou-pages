@@ -17,3 +17,5 @@ services:
       WEBSOCKETS_ENABLED: "true"
       AI_ENABLED: "false"
       EXTENSIONS_AUTO_RELOAD: "true"
+      # Let the preview pane show the local site (Directus blocks framing other sites by default)
+      CONTENT_SECURITY_POLICY_DIRECTIVES__FRAME_SRC: "'self' http://localhost:4321"

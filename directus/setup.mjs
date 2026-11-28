@@ -11,9 +11,11 @@ import { join, basename } from 'node:path';
 import { parse } from 'yaml';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const API = 'http://localhost:8055';
+// DIRECTUS_API and DIRECTUS_ENV_FILE point this at a throwaway copy for testing
+const API = process.env.DIRECTUS_API ?? 'http://localhost:8055';
+const isMain = API === 'http://localhost:8055';
 
-const envFile = join(ROOT, 'directus/.env');
+const envFile = process.env.DIRECTUS_ENV_FILE ?? join(ROOT, 'directus/.env');
 const env = Object.fromEntries(
   (await readFile(envFile, 'utf8'))
     .split('\n')
@@ -288,7 +290,7 @@ await api('POST', '/collections', {
     icon: 'article',
     display_template: '{{title}}',
     sort_field: 'sort',
-    note: 'The text and photos on the site\'s main pages. Each page only shows the fields it uses.',
+    note: 'The text and photos on the site\'s main pages. Each page only shows the fields it uses. Changes go live when you save.',
     translations: [{ language: 'en-US', translation: 'Pages', singular: 'Page', plural: 'Pages' }],
   },
   schema: {},
@@ -300,7 +302,6 @@ await api('POST', '/collections', {
       schema: { is_primary_key: true, length: 64 },
     },
     { field: 'sort', type: 'integer', meta: { hidden: true }, schema: {} },
-    status('page'),
     text('title', {
       required: true,
       label: 'Browser tab title',
@@ -620,7 +621,6 @@ for (const slug of pageOrder) {
   await api('POST', '/items/pages', {
     slug,
     sort: pageOrder.indexOf(slug) + 1,
-    status: 'published',
     title: p.title,
     description: p.description ?? null,
     heading: p.heading ?? null,
@@ -669,7 +669,7 @@ await writeFile(envFile, envText.replace(/\nWEBSITE_TOKEN=.*$/m, '').trimEnd() +
 console.log('website login created (key saved as WEBSITE_TOKEN in directus/.env)');
 // And in the site's own .env, if it reads from Directus (see .env.example)
 const siteEnvFile = join(ROOT, '.env');
-try {
+if (isMain) try {
   const siteEnv = await readFile(siteEnvFile, 'utf8');
   if (/^DIRECTUS_TOKEN=/m.test(siteEnv)) {
     await writeFile(siteEnvFile, siteEnv.replace(/^DIRECTUS_TOKEN=.*$/m, `DIRECTUS_TOKEN=${websiteToken}`));
@@ -690,3 +690,6 @@ await api('POST', '/fields/directus_users', {
     note: 'Makes a link you can text to an artist so they can set their password. Works once, for 24 hours.',
   }),
 });
+
+// ---------- admin panel settings (checks, previews, list views, branding) ----------
+await import('./admin-settings.mjs');
