@@ -78,3 +78,32 @@ Goal: save in Directus, see it on http://localhost:4321 in a second or two. Loca
 ## 13. Trim the login page for owners
 
 - [ ] Owners see Directus's full user form on a login (theme, language, location, title and so on), most of which they can't change. Hide everything except what matters for managing an artist: name, email, password, status, role (read only) and the sign-in link button.
+
+## 14. Catch bad values when saving
+
+- [ ] Add Directus validation matching the site's schema, with plain error messages on the field: booking link and social links must be full links starting with https://, event button link too; page addresses (slugs) lowercase letters, numbers and dashes only; map location as "latitude, longitude". A bad value should be stopped at save, not break the site build.
+
+## 15. Preview pane while editing
+
+- [ ] Set Directus's preview URL for artists, events and pages to the matching page on the local site, so the real page shows beside the form.
+- [ ] Let the dev server show drafts in preview (for example a preview query parameter), since the site normally hides drafts.
+
+## 16. Artists land on their own profile
+
+- [ ] Default view for the Artist role: the artists list shows only their own entry (or opens straight to it), instead of every artist.
+
+## 17. Shrink huge photos on upload
+
+- [ ] Upload hook that caps original images at about 2,400px on the long side (keeping quality high), to save VPS space and speed up builds.
+
+## 18. Better list views
+
+- [ ] Role defaults: artists as cards with photos; events sorted by date with Draft/Published labels; pages in site order.
+
+## 19. Lucky You branding in the admin
+
+- [ ] Project name, logo, colors and a sign-in page photo in Directus settings, so it reads as Lucky You rather than Directus. (Photo from the shop's own images.)
+
+## 20. Phone pass
+
+- [ ] Go through the main tasks at phone size (artist edits bio, uploads and reorders gallery photos, publishes; owner creates an event, makes a sign-in link) and fix what's awkward: an add-to-home-screen icon, hiding fields artists never use, anything else that turns up.
