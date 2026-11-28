@@ -1,0 +1,223 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Social from '../components/Social.astro';
+
+const page = (await getEntry('pages', 'book'))!.data;
+const site = (await getEntry('settings', 'site'))!.data;
+const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
+const endpoint = site.booking_form_endpoint?.trim();
+const tel = 'tel:' + site.phone.replace(/[^\d+]/g, '');
+const map = 'https://www.google.com/maps?output=embed&q=' + encodeURIComponent(site.map_query);
+---
+
+<Base title={page.title} description={page.description} contact={false}>
+  <div class="wrap layout">
+    <aside class="details">
+      <h1>{page.heading}</h1>
+      <p>{site.address_line1}<br />{site.address_line2}</p>
+      <p><a href={tel}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <Social size={24} />
+      <iframe title={`Map to ${site.name}`} src={map} loading="lazy"></iframe>
+    </aside>
+
+    <form
+      class="form"
+      method="post"
+      action={endpoint || undefined}
+      enctype={endpoint ? 'multipart/form-data' : undefined}
+      data-mailto={endpoint ? undefined : site.email}
+    >
+      <fieldset>
+        <legend>Contact Info</legend>
+        <label>Full Name* <input name="name" required autocomplete="name" /></label>
+        <label>Email* <input name="email" type="email" required autocomplete="email" /></label>
+        <label>Phone* <input name="phone" type="tel" required autocomplete="tel" /></label>
+        <label class="check"><input name="adult" type="checkbox" value="Yes" required /> Are you 18+?*</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Tattoo/Piercing Basics</legend>
+        <label>Placement on Body <input name="placement" /></label>
+        <label>
+          Approximate Size (tattoos only)
+          <select name="size"><option value="">Choose one</option>{page.sizes.map((s) => <option>{s}</option>)}</select>
+        </label>
+        <label>
+          Preferred Artist
+          <select name="artist">
+            <option value="">Choose one</option>
+            {artists.map((a) => <option value={a.data.short_name}>{a.data.short_name}{a.data.role === 'Piercer' ? ' (piercer)' : ''}</option>)}
+            <option>No preference</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Design Details (Tattoos Only)</legend>
+        <label>Brief Description of Your Tattoo Idea <textarea name="idea" rows="4"></textarea></label>
+        {
+          endpoint ? (
+            <label>Reference Images <input name="reference" type="file" accept="image/*" multiple /></label>
+          ) : (
+            <p class="hint">Have reference images? Attach them to the email this form opens.</p>
+          )
+        }
+        <div class="radios" role="radiogroup" aria-label="Black & Grey or Color?">
+          <span>Black &amp; Grey or Color?</span>
+          <label class="check"><input type="radio" name="color" value="Black & Grey" /> Black &amp; Grey</label>
+          <label class="check"><input type="radio" name="color" value="Color" /> Color</label>
+        </div>
+        <div class="radios" role="radiogroup" aria-label="Is this a cover-up or rework?">
+          <span>Is this a cover-up or rework?</span>
+          <label class="check"><input type="radio" name="coverup" value="Yes" /> Yes</label>
+          <label class="check"><input type="radio" name="coverup" value="No" /> No</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Scheduling</legend>
+        <label>
+          Preferred Days*
+          <select name="days" required><option value="">Choose one</option>{page.days.map((s) => <option>{s}</option>)}</select>
+        </label>
+        <label>
+          Ideal Timeline
+          <select name="timeline"><option value="">Choose one</option>{page.timelines.map((s) => <option>{s}</option>)}</select>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Final Info</legend>
+        <div class="radios" role="radiogroup" aria-label="Budget Range">
+          <span>Budget Range</span>
+          {page.budgets.map((b) => <label class="check"><input type="radio" name="budget" value={b} /> {b}</label>)}
+        </div>
+        <label>Additional Notes <input name="notes" /></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Consent + Submit</legend>
+        <label class="check"><input type="checkbox" name="consent" value="Yes" required /> {page.consent}*</label>
+      </fieldset>
+
+      <button class="btn btn-green" type="submit">Submit</button>
+      {!endpoint && <p class="hint">This opens your email app with your request filled in, addressed to {site.email}.</p>}
+    </form>
+  </div>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('form[data-mailto]');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const labels: Record<string, string> = {
+        name: 'Name', email: 'Email', phone: 'Phone', adult: '18+', placement: 'Placement',
+        size: 'Size', artist: 'Preferred artist', idea: 'Idea', color: 'Black & grey or color',
+        coverup: 'Cover-up or rework', days: 'Preferred days', timeline: 'Timeline',
+        budget: 'Budget', notes: 'Notes', consent: 'Understands deposit policy',
+      };
+      const body = Object.entries(labels)
+        .map(([key, label]) => `${label}: ${data.get(key) ?? ''}`)
+        .join('\n');
+      const subject = `Booking request from ${data.get('name')}`;
+      window.location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+  // Preselect the artist from ?artist=Name (used by the piercer's Book Appt button).
+  const artist = new URLSearchParams(location.search).get('artist');
+  const select = document.querySelector<HTMLSelectElement>('select[name=artist]');
+  if (artist && select) select.value = artist;
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    gap: 3rem;
+    padding: 3rem 0 4rem;
+  }
+  .details h1 {
+    font-size: clamp(2rem, 5vw, 2.6rem);
+    text-transform: uppercase;
+  }
+  .details iframe {
+    width: 100%;
+    height: 260px;
+    border: 0;
+    margin-top: 1.5rem;
+  }
+  .form {
+    background: var(--brown-2);
+    padding: 1.5rem;
+  }
+  fieldset {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 1rem 0 0.5rem;
+    margin: 0 0 1rem;
+  }
+  legend {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    padding-right: 0.75rem;
+  }
+  label {
+    display: block;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+  }
+  input:not([type='checkbox'], [type='radio']),
+  select,
+  textarea {
+    display: block;
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.65rem 0.75rem;
+    font: inherit;
+    color: var(--black);
+    background: var(--cream);
+    border: 1px solid transparent;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 2px solid var(--green);
+    outline-offset: 1px;
+  }
+  .check {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+  }
+  .check input {
+    margin-top: 0.3rem;
+    accent-color: var(--green);
+  }
+  .radios {
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+  }
+  .radios > span {
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+  .radios .check {
+    margin-bottom: 0.35rem;
+  }
+  .hint {
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+  @media (min-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr 1.6fr;
+    }
+    .details {
+      position: sticky;
+      top: 110px;
+      align-self: start;
+    }
+  }
+</style>

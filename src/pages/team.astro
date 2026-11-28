@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title="The Team" description="Meet the tattoo artists and piercer at Lucky You Tattoo Emporium in Griffin, GA.">
+  <div class="wrap page-head">
+    <h1 class="section-title">Meet Our Team</h1>
+  </div>
+  <div class="wrap team">
+    {
+      artists.map((a) => (
+        <article class="card">
+          <img src={url(a.data.photo)} alt={a.data.name} loading="lazy" />
+          <h2>{a.data.name}</h2>
+          <p class="role">{a.data.role}</p>
+          <a class="btn btn-outline" href={url(`/artists/${a.id}/`)}>View work</a>
+        </article>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .team {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 2.5rem 2rem;
+    padding-bottom: 4rem;
+  }
+  .card {
+    text-align: center;
+  }
+  .card img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    margin-bottom: 1rem;
+  }
+  h2 {
+    font-size: 1.4rem;
+    margin-bottom: 0.1rem;
+  }
+  .role {
+    margin: 0 0 1rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { md } from '../lib/url';
+
+const page = (await getEntry('pages', 'aftercare'))!.data;
+---
+
+<Base title={page.title} description={page.description}>
+  <div class="wrap page-head">
+    <h1>{page.heading}</h1>
+  </div>
+  <div class="wrap tabs" data-tabs>
+    <div class="tablist" role="tablist">
+      {
+        page.tabs.map((t, i) => (
+          <button type="button" role="tab" id={`tab-${i}`} aria-controls={`panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            {t.title}
+          </button>
+        ))
+      }
+    </div>
+    {
+      page.tabs.map((t, i) => (
+        <div role="tabpanel" id={`panel-${i}`} aria-labelledby={`tab-${i}`} hidden={i !== 0}>
+          {t.items.map((item, j) => (
+            <details open={j === 0}>
+              <summary>{item.title}</summary>
+              <div class="prose" set:html={md(item.body)} />
+            </details>
+          ))}
+          {t.note && <p class="note">{t.note}</p>}
+        </div>
+      ))
+    }
+  </div>
+  <div class="wrap cta">
+    <h2>Get in Touch</h2>
+    <a class="btn btn-green" href={`${import.meta.env.BASE_URL}book/`}>Book with us</a>
+  </div>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const select = (tab: HTMLButtonElement) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+      });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
+        if (next === null) return;
+        const target = tabs[(next + tabs.length) % tabs.length];
+        select(target);
+        target.focus();
+      });
+    });
+  });
+</script>
+
+<style>
+  .tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 1.5rem;
+  }
+  [role='tab'] {
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--cream);
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 0.75rem 0;
+    cursor: pointer;
+  }
+  [role='tab'][aria-selected='true'] {
+    border-bottom-color: var(--green);
+    color: var(--green);
+  }
+  details {
+    border: 1px solid var(--line);
+    margin-bottom: 0.75rem;
+    background: var(--brown-2);
+  }
+  summary {
+    cursor: pointer;
+    padding: 1rem 1.25rem;
+    font-size: 1.05rem;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '⌄';
+  }
+  details[open] summary::after {
+    content: '⌃';
+  }
+  details .prose {
+    padding: 0 1.25rem 0.5rem;
+    font-size: 0.95rem;
+  }
+  .note {
+    margin-top: 1.5rem;
+  }
+  .cta {
+    padding: 2.5rem 0 3.5rem;
+    text-align: center;
+  }
+</style>

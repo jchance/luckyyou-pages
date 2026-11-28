@@ -1,13 +1,86 @@
 ---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const page = (await getEntry('pages', 'home'))!.data;
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lucky You Tattoo Emporium</title>
-  </head>
-  <body>
-    <h1>Lucky You Tattoo Emporium</h1>
-    <p>Site coming soon.</p>
-  </body>
-</html>
+
+<Base title={page.title} description={page.description}>
+  {
+    page.hero_image && (
+      <div class="hero" style={`background-image:url('${url(page.hero_image)}')`} role="img" aria-label="Front of the Lucky You Tattoo Emporium building" />
+    )
+  }
+  <section class="intro">
+    <div class="wrap">
+      <h1>{page.heading}</h1>
+      <p class="lead">{page.intro}</p>
+      {page.award && <p class="award">{page.award}</p>}
+      <div class="ctas">
+        <a class="btn btn-green" href={url('/book/')}>Book with us</a>
+        <a class="btn btn-outline" href={url('/team/')}>Meet our team ›</a>
+      </div>
+    </div>
+  </section>
+  {
+    page.gallery.length > 0 && (
+      <section class="photos">
+        <div class="wrap row">
+          {page.gallery.map((src) => (
+            <img src={url(src)} alt="" loading="lazy" />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .hero {
+    height: min(75vh, 720px);
+    background-size: cover;
+    background-position: center;
+  }
+  .intro {
+    padding: 4rem 0 3.5rem;
+  }
+  h1 {
+    font-size: clamp(1.5rem, 3vw, 1.85rem);
+    text-transform: uppercase;
+    max-width: 30ch;
+  }
+  .lead {
+    font-size: 1.125rem;
+    max-width: 60ch;
+  }
+  .award {
+    font-family: var(--serif);
+    color: var(--gold);
+    font-size: 1.1rem;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .photos {
+    padding-bottom: 2rem;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .row img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    filter: grayscale(1);
+    transition: filter 0.3s;
+  }
+  .row img:hover {
+    filter: none;
+  }
+</style>

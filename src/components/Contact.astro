@@ -1,0 +1,91 @@
+---
+import { getEntry } from 'astro:content';
+import Social from './Social.astro';
+import { url } from '../lib/url';
+
+const site = (await getEntry('settings', 'site'))!.data;
+const tel = 'tel:' + site.phone.replace(/[^\d+]/g, '');
+const map = 'https://www.google.com/maps?output=embed&q=' + encodeURIComponent(site.map_query);
+---
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2 class="section-title">Contact Us</h2>
+    <div class="grid">
+      <div>
+        <h3>Visit or Contact Us</h3>
+        <p>{site.address_line1}<br />{site.address_line2}</p>
+        <p>
+          <a href={`mailto:${site.email}`}>{site.email}</a><br />
+          <a href={tel}>{site.phone}</a>
+        </p>
+      </div>
+      <div>
+        <h3>Shop Hours</h3>
+        <p>
+          {
+            site.hours.map((h) =>
+              h.time.toLowerCase() === 'closed' ? (
+                <span class="row">
+                  <strong>Closed</strong> {h.days}
+                </span>
+              ) : (
+                <span class="row">
+                  {h.days} <strong>{h.time}</strong>
+                </span>
+              ),
+            )
+          }
+        </p>
+        <a class="btn btn-gold" href={site.review_url} target="_blank" rel="noopener">Leave us a review</a>
+      </div>
+      <div class="brand">
+        <img src={url(site.logo)} alt={site.name} width="220" height="115" loading="lazy" />
+        <Social size={26} />
+      </div>
+    </div>
+  </div>
+  <iframe
+    class="map"
+    title={`Map to ${site.name}`}
+    src={map}
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"></iframe>
+</section>
+
+<style>
+  .contact {
+    padding: 3rem 0 0;
+    background: var(--brown);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem;
+    padding-bottom: 2.5rem;
+  }
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  p {
+    margin: 0 0 1rem;
+    font-size: 0.95rem;
+  }
+  .row {
+    display: block;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .map {
+    display: block;
+    width: 100%;
+    height: 320px;
+    border: 0;
+    filter: grayscale(0.4);
+  }
+</style>

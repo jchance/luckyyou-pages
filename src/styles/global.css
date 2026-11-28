@@ -1,0 +1,144 @@
+:root {
+  --black: #000;
+  --brown: #332a1b;
+  --brown-2: #403522;
+  --cream: #f2e6d8;
+  --paper: #efe3d2;
+  --gold: #b3954a;
+  --green: #4caf3b;
+  --green-dark: #3d9130;
+  --line: rgba(242, 230, 216, 0.35);
+  --serif: 'Hepta Slab', Georgia, serif;
+  --sans: 'Manrope', system-ui, sans-serif;
+  --wrap: 1100px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--brown);
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0 0 0.5em;
+}
+
+.wrap {
+  width: min(var(--wrap), 100% - 2rem);
+  margin-inline: auto;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  background: var(--cream);
+  color: var(--black);
+  padding: 0.5rem 1rem;
+  z-index: 100;
+}
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: 0.85rem 1.75rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.btn-green {
+  background: var(--green);
+  color: var(--black);
+}
+.btn-green:hover {
+  background: var(--green-dark);
+}
+.btn-outline {
+  border-color: var(--cream);
+  color: var(--cream);
+  background: transparent;
+}
+.btn-outline:hover {
+  background: var(--cream);
+  color: var(--black);
+}
+.btn-gold {
+  background: var(--gold);
+  color: var(--cream);
+}
+.btn-gold:hover {
+  filter: brightness(1.1);
+}
+.btn-outline-green {
+  border-color: var(--green);
+  color: var(--green);
+}
+.btn-outline-green:hover {
+  background: var(--green);
+  color: var(--black);
+}
+
+/* Section titles in the Wix style: spaced caps with a rule */
+.section-title {
+  text-align: center;
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 2rem;
+}
+.section-title::before {
+  content: '∴';
+  display: block;
+  color: var(--gold);
+  letter-spacing: 0;
+  font-size: 1.2rem;
+}
+
+.page-head {
+  padding: 3rem 0 1rem;
+}
+.page-head h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.prose p {
+  margin: 0 0 1em;
+}

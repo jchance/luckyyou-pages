@@ -1,0 +1,121 @@
+---
+import { url } from '../lib/url';
+
+interface Props {
+  images: string[];
+  label: string;
+}
+const { images, label } = Astro.props;
+---
+
+<div class="gallery" data-gallery>
+  {
+    images.map((src, i) => (
+      <button type="button" class="thumb" data-index={i} aria-label={`Open ${label} image ${i + 1} of ${images.length}`}>
+        <img src={url(src)} alt="" loading="lazy" decoding="async" />
+      </button>
+    ))
+  }
+  <dialog class="lightbox" aria-label={`${label} images`}>
+    <img alt="" />
+    <button type="button" class="close" aria-label="Close">×</button>
+    <button type="button" class="prev" aria-label="Previous image">‹</button>
+    <button type="button" class="next" aria-label="Next image">›</button>
+  </dialog>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+    const thumbs = [...gallery.querySelectorAll<HTMLButtonElement>('.thumb')];
+    const dialog = gallery.querySelector('dialog')!;
+    const big = dialog.querySelector('img')!;
+    let index = 0;
+    const show = (i: number) => {
+      index = (i + thumbs.length) % thumbs.length;
+      big.src = thumbs[index].querySelector('img')!.src;
+    };
+    thumbs.forEach((t, i) =>
+      t.addEventListener('click', () => {
+        show(i);
+        dialog.showModal();
+      }),
+    );
+    dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+    dialog.querySelector('.prev')!.addEventListener('click', () => show(index - 1));
+    dialog.querySelector('.next')!.addEventListener('click', () => show(index + 1));
+    dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(index - 1);
+      if (e.key === 'ArrowRight') show(index + 1);
+    });
+  });
+</script>
+
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 45%), 1fr));
+    gap: 10px;
+  }
+  .thumb {
+    padding: 0;
+    border: 0;
+    background: #000;
+    cursor: zoom-in;
+    aspect-ratio: 1;
+    overflow: hidden;
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+  }
+  .thumb:hover img {
+    transform: scale(1.04);
+  }
+  .lightbox {
+    max-width: 100vw;
+    max-height: 100vh;
+    width: 100vw;
+    height: 100vh;
+    padding: 0;
+    border: 0;
+    background: rgba(0, 0, 0, 0.92);
+  }
+  .lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+  }
+  .lightbox img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 3rem 3.5rem;
+  }
+  .lightbox button {
+    position: absolute;
+    background: none;
+    border: 0;
+    color: var(--cream);
+    font-size: 2.5rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0.5rem 0.9rem;
+  }
+  .close {
+    top: 0.5rem;
+    right: 0.5rem;
+  }
+  .prev,
+  .next {
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 3.5rem !important;
+  }
+  .prev {
+    left: 0;
+  }
+  .next {
+    right: 0;
+  }
+</style>

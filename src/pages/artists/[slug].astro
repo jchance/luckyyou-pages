@@ -1,0 +1,81 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Gallery from '../../components/Gallery.astro';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const artists = await getCollection('artists');
+  return artists.map((artist) => ({ params: { slug: artist.id }, props: { artist } }));
+}
+
+const { artist } = Astro.props;
+const a = artist.data;
+const { Content } = await render(artist);
+const booking = a.booking_url || `/book/?artist=${encodeURIComponent(a.short_name)}`;
+---
+
+<Base title={a.short_name} description={`${a.name}, ${a.role.toLowerCase()} at Lucky You Tattoo Emporium in Griffin, GA. See their work and book an appointment.`}>
+  <div class="paper">
+    <div class="wrap">
+      <section class="profile">
+        <img src={url(a.portrait ?? a.photo)} alt={a.name} />
+        <div class="info">
+          <h1>{a.name}</h1>
+          <div class="bio prose"><Content /></div>
+          <div class="links">
+            {a.instagram && <a class="btn btn-outline-green" href={a.instagram} target="_blank" rel="noopener">Instagram ›</a>}
+            <a class="btn btn-green" href={url(booking)} target={a.booking_url ? '_blank' : undefined} rel="noopener">Book Appt</a>
+          </div>
+        </div>
+      </section>
+      <Gallery images={a.gallery} label={a.short_name} />
+    </div>
+  </div>
+</Base>
+
+<style>
+  .paper {
+    background: var(--paper);
+    padding: 2rem 0 3rem;
+  }
+  .profile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--brown);
+    margin-bottom: 10px;
+  }
+  .profile img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+  .info {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3rem);
+  }
+  .bio {
+    font-size: 0.9rem;
+    flex: 1;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 760px) {
+    .profile {
+      grid-template-columns: 1fr 2fr;
+    }
+    .profile img {
+      aspect-ratio: auto;
+      height: 100%;
+      max-height: 480px;
+    }
+  }
+</style>

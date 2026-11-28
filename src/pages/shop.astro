@@ -1,0 +1,46 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Gallery from '../components/Gallery.astro';
+import { url } from '../lib/url';
+
+const page = (await getEntry('pages', 'shop'))!.data;
+---
+
+<Base title={page.title} description={page.description}>
+  <section class="wrap head">
+    {page.image && <img src={url(page.image)} alt="The lit Lucky You Tattoo Emporium sign over the shop door" />}
+    <p class="intro">{page.intro}</p>
+  </section>
+  <div class="wrap gallery-wrap">
+    <Gallery images={page.gallery} label="The shop" />
+  </div>
+</Base>
+
+<style>
+  .head {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+    padding: 3rem 0 2.5rem;
+  }
+  .head img {
+    width: 100%;
+    max-height: 520px;
+    object-fit: cover;
+  }
+  .intro {
+    font-family: var(--serif);
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    line-height: 1.35;
+    margin: 0;
+  }
+  .gallery-wrap {
+    padding-bottom: 3rem;
+  }
+  @media (min-width: 760px) {
+    .head {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
