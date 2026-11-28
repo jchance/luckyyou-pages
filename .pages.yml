@@ -34,7 +34,7 @@ content:
       - name: role
         type: select
         options:
-          values: [Tattoo artist, Piercer]
+          values: [Tattoo Artist, Owner / Tatto Artist]
       - name: order
         label: Menu order
         description: Lower numbers come first.
