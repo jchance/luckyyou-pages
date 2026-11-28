@@ -61,6 +61,7 @@ const artists = defineCollection({
     name: z.string(),
     short_name: z.string(),
     role: z.union([z.string(), blank]).transform((v) => v || 'Tattoo artist'),
+    styles: list(z.string()).transform((v) => v.map((s) => s.trim()).filter(Boolean)),
     order: z.union([z.number(), blank]).transform((v) => v ?? 99),
     photo: image,
     portrait: optional(image),

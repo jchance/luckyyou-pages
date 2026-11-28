@@ -34,6 +34,11 @@ content:
       - name: role
         description: Shown under the artist's name. Leave empty for Tattoo artist.
         type: string
+      - name: styles
+        label: Tattoo styles
+        description: The styles this artist specializes in, one per entry, for example Neotraditional or Blackwork.
+        type: string
+        list: true
       - name: order
         label: Menu order
         description: Lower numbers come first.

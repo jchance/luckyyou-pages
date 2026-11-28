@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { url } from '../lib/url';
+import { url, styleList } from '../lib/url';
 
 const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
 ---
@@ -26,6 +26,7 @@ const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b
                 <a href={page}>{a.data.name}</a>
               </h2>
               <p class="role">{a.data.role}</p>
+              {a.data.styles.length > 0 && <p class="styles">{styleList(a.data.styles)}</p>}
               <ul class="pieces" aria-label={`Recent work by ${a.data.short_name}`}>
                 {a.data.gallery.slice(0, 4).map((src) => (
                   <li>
@@ -98,6 +99,14 @@ const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b
   .role {
     color: var(--bone-dim);
     margin-bottom: 1.25rem;
+  }
+  .role:has(+ .styles) {
+    margin-bottom: 0.25rem;
+  }
+  .styles {
+    margin: -0.15rem 0 1.25rem;
+    color: var(--gold);
+    font-weight: 600;
   }
   .pieces {
     list-style: none;

@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Gallery from '../../components/Gallery.astro';
-import { url } from '../../lib/url';
+import { url, styleList } from '../../lib/url';
 
 export async function getStaticPaths() {
   const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
@@ -24,13 +24,14 @@ const handle = a.instagram?.match(/instagram\.com\/([^/?#]+)/)?.[1];
 
 <Base
   title={a.short_name}
-  description={`${a.name}, ${a.role.toLowerCase()} at Lucky You Tattoo Emporium in Griffin, GA. See their work and book an appointment.`}
+  description={`${a.name}, ${a.role.toLowerCase()} at Lucky You Tattoo Emporium in Griffin, GA${a.styles.length ? `, specializing in ${styleList(a.styles).toLowerCase()}` : ''}. See their work and book an appointment.`}
 >
   <section class="profile wrap">
     <img class="portrait" src={url(a.portrait ?? a.photo)} alt={a.name} />
     <div class="info">
       <h1>{a.name}</h1>
       <p class="role">{a.role}</p>
+      {a.styles.length > 0 && <p class="styles">{styleList(a.styles)}</p>}
       <div class="bio prose"><Content /></div>
       <div class="links">
         <a class="btn btn-gold" href={url(booking)} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
@@ -88,6 +89,15 @@ const handle = a.instagram?.match(/instagram\.com\/([^/?#]+)/)?.[1];
   }
   .role {
     color: var(--bone-dim);
+    margin-bottom: 1.5rem;
+  }
+  .role:has(+ .styles) {
+    margin-bottom: 0.25rem;
+  }
+  .styles {
+    color: var(--gold);
+    font-weight: 600;
+    font-size: var(--step-1);
     margin-bottom: 1.5rem;
   }
   .bio {

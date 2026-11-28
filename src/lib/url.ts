@@ -17,3 +17,13 @@ export function absolute(path: string, site: URL | undefined): string {
 export function md(text: string | undefined): string {
   return text ? (marked.parse(text, { async: false }) as string) : '';
 }
+
+/** "Traditional", "Traditional and blackwork", "Traditional, illustrative, and blackwork" */
+export function styleList(styles: string[]): string {
+  if (styles.length === 0) return '';
+  const [first, ...rest] = styles;
+  const items = [first, ...rest.map((s) => (/^[A-Z][a-z]/.test(s) ? s.toLowerCase() : s))];
+  if (items.length === 1) return items[0];
+  if (items.length === 2) return `${items[0]} and ${items[1]}`;
+  return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+}

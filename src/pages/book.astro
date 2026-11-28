@@ -1,7 +1,7 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { url } from '../lib/url';
+import { url, styleList } from '../lib/url';
 
 const page = (await getEntry('pages', 'book'))!.data;
 const site = (await getEntry('settings', 'site'))!.data;
@@ -34,7 +34,7 @@ const linkLabel = (href: string) => {
           </a>
           <div class="info">
             <h2>{a.data.name}</h2>
-            <p class="role">{a.data.role}</p>
+            <p class="role">{a.data.styles.length ? styleList(a.data.styles) : a.data.role}</p>
             {a.data.booking_url ? (
               <>
                 <a class="btn btn-gold" href={a.data.booking_url} target="_blank" rel="noopener">

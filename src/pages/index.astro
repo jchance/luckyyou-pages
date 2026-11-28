@@ -3,7 +3,7 @@ import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import EventCard from '../components/EventCard.astro';
 import Social from '../components/Social.astro';
-import { url } from '../lib/url';
+import { url, styleList } from '../lib/url';
 import { getEvents } from '../lib/events';
 
 const page = (await getEntry('pages', 'home'))!.data;
@@ -79,7 +79,7 @@ const wall = Array.from({ length: rounds }, (_, round) =>
               <a href={url(`/artists/${a.id}/`)}>
                 <img src={url(a.data.photo)} alt="" loading="lazy" />
                 <strong>{a.data.short_name}</strong>
-                <span>{a.data.role}</span>
+                <span>{a.data.styles.length ? styleList(a.data.styles) : a.data.role}</span>
               </a>
             </li>
           ))
