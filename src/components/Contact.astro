@@ -156,8 +156,9 @@ const directions = 'https://www.google.com/maps/dir/?api=1&destination=' + encod
     height: 340px;
     border: 0;
     /* Google's free embed can't be restyled, so tint the whole map: invert to a dark map,
-       then wash it in the site's gold. */
-    filter: invert(0.92) grayscale(1) sepia(0.9) saturate(1.8) hue-rotate(-12deg) brightness(0.85) contrast(1.15);
+       then wash it in the site's gold. Tuned so the map's colors land on the palette's hue
+       (about 42°), with the background matching --ink. */
+    filter: invert(0.92) grayscale(1) sepia(0.85) saturate(1.5) hue-rotate(1deg) brightness(0.88) contrast(1.12);
   }
   /* On phones the card is wider than half the map, so make the map tall enough that
      the shop's pin (at the center) clears it. */
