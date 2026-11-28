@@ -67,7 +67,7 @@ const jsonLd = {
                       <path d={s.icon} />
                     </svg>
                     <span class="handle">{s.handle}</span>
-                    <span class="platform">{s.platform}</span>
+                    {!s.handle.includes(s.platform) && <span class="platform">{s.platform}</span>}
                   </a>
                 </li>
               ))}

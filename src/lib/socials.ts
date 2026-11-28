@@ -50,7 +50,7 @@ const PLATFORMS: Platform[] = [
     icon: siFacebook.path,
     hosts: ['facebook.com', 'fb.com'],
     // profile.php?id=… pages have no readable name
-    handle: (u) => (u.pathname.startsWith('/profile.php') ? 'Facebook' : firstSegment(u)),
+    handle: (u) => (u.pathname.startsWith('/profile.php') ? 'Facebook page' : firstSegment(u)),
   },
   { name: 'Threads', icon: siThreads.path, hosts: ['threads.net', 'threads.com'], handle: (u) => at(firstSegment(u)) },
   { name: 'X', icon: siX.path, hosts: ['x.com', 'twitter.com'], handle: (u) => at(firstSegment(u)) },
