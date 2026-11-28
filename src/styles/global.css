@@ -36,6 +36,9 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keep focused and linked-to elements clear of the sticky header and the phone Book bar */
+  scroll-padding-top: 104px;
+  scroll-padding-bottom: 88px;
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -61,6 +64,7 @@ body {
 
 img {
   max-width: 100%;
+  height: auto;
   display: block;
 }
 

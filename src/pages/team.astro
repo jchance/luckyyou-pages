@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import Img from '../components/Img.astro';
 import Base from '../layouts/Base.astro';
 import { url, styleList } from '../lib/url';
 import { isVenue } from '../lib/socials';
@@ -21,7 +22,7 @@ const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b
         return (
           <li>
             <a class="photo" href={page} tabindex="-1" aria-hidden="true">
-              <img src={url(a.data.photo)} alt="" loading="lazy" />
+              <Img src={a.data.photo} alt="" sizes="(min-width: 760px) 300px, 100vw" loading="lazy" />
             </a>
             <div class="info">
               <h2>
@@ -29,11 +30,12 @@ const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b
               </h2>
               <p class="role">{a.data.role}</p>
               {a.data.styles.length > 0 && <p class="styles">{styleList(a.data.styles)}</p>}
-              <ul class="pieces" aria-label={`Recent work by ${a.data.short_name}`}>
+              {/* The name link already goes to this page, so screen readers skip these duplicates */}
+              <ul class="pieces" aria-hidden="true">
                 {a.data.gallery.slice(0, 4).map((src) => (
                   <li>
                     <a href={page} tabindex="-1">
-                      <img src={url(src)} alt={`Tattoo by ${a.data.short_name}`} loading="lazy" />
+                      <Img src={src} alt={`Tattoo by ${a.data.short_name}`} sizes="(min-width: 760px) 200px, 25vw" loading="lazy" />
                     </a>
                   </li>
                 ))}

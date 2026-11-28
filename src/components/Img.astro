@@ -1,0 +1,17 @@
+---
+// An <img> with smaller WebP sizes for the browser to choose from, plus its intrinsic
+// width and height so the page doesn't jump while it loads. See src/lib/images.ts.
+import type { HTMLAttributes } from 'astro/types';
+import { responsive } from '../lib/images';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'width' | 'height'> {
+  src: string;
+  alt: string;
+  /** Rendered width hint, e.g. "(min-width: 960px) 25vw, 33vw" */
+  sizes: string;
+}
+const { src, alt, sizes, ...rest } = Astro.props;
+const img = await responsive(src);
+---
+
+<img src={img.src} srcset={img.srcset} sizes={img.srcset ? sizes : undefined} width={img.width} height={img.height} alt={alt} decoding="async" {...rest} />

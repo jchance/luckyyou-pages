@@ -1,5 +1,6 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
+import Img from '../components/Img.astro';
 import Base from '../layouts/Base.astro';
 import EventCard from '../components/EventCard.astro';
 import Social from '../components/Social.astro';
@@ -42,7 +43,7 @@ const wall = Array.from({ length: rounds }, (_, round) =>
         wall.map(({ src, artist }) => (
           <li>
             <a href={url(`/artists/${artist.id}/`)}>
-              <img src={url(src)} alt={`Tattoo by ${artist.data.short_name}`} loading="eager" decoding="async" />
+              <Img src={src} alt={`Tattoo by ${artist.data.short_name}`} sizes="(min-width: 960px) 160px, 33vw" loading="eager" />
               <span>{artist.data.short_name}</span>
             </a>
           </li>
@@ -77,7 +78,7 @@ const wall = Array.from({ length: rounds }, (_, round) =>
           artists.map((a) => (
             <li>
               <a href={url(`/artists/${a.id}/`)}>
-                <img src={url(a.data.photo)} alt="" loading="lazy" />
+                <Img src={a.data.photo} alt="" sizes="(min-width: 1000px) 180px, (min-width: 600px) 33vw, 50vw" loading="lazy" />
                 <strong>{a.data.short_name}</strong>
                 <span>{a.data.styles.length ? styleList(a.data.styles) : a.data.role}</span>
               </a>
@@ -98,7 +99,7 @@ const wall = Array.from({ length: rounds }, (_, round) =>
             <a class="btn btn-line" href={url('/shop/')}>Look inside the shop</a>
           </div>
           {page.gallery.map((src, i) => (
-            <img class={`shot shot-${i + 1}`} src={url(src)} alt="" loading="lazy" />
+            <Img class={`shot shot-${i + 1}`} src={src} alt="" sizes="(min-width: 760px) 33vw, 100vw" loading="lazy" />
           ))}
         </div>
       </section>
@@ -120,6 +121,11 @@ const wall = Array.from({ length: rounds }, (_, round) =>
 <style>
   .coming-up {
     padding-bottom: clamp(3rem, 6vw, 4.5rem);
+  }
+  .coming-head a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .coming-head {
     display: flex;

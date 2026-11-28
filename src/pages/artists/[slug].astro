@@ -1,5 +1,6 @@
 ---
 import { getCollection, getEntry, render } from 'astro:content';
+import Img from '../../components/Img.astro';
 import Base from '../../layouts/Base.astro';
 import Gallery from '../../components/Gallery.astro';
 import { url, absolute, styleList } from '../../lib/url';
@@ -45,7 +46,7 @@ const jsonLd = {
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 
   <section class="profile wrap">
-    <img class="portrait" src={url(a.portrait ?? a.photo)} alt={a.name} />
+    <Img class="portrait" src={a.portrait ?? a.photo} alt={a.name} sizes="(min-width: 800px) 380px, 100vw" loading="eager" fetchpriority="high" />
     <div class="info">
       <h1>{a.name}</h1>
       <p class="role">{a.role}</p>
@@ -89,7 +90,7 @@ const jsonLd = {
     next.id !== artist.id && (
       <nav class="next wrap" aria-label="Next artist">
         <a href={url(`/artists/${next.id}/`)}>
-          <img src={url(next.data.photo)} alt="" loading="lazy" />
+          <Img src={next.data.photo} alt="" sizes="72px" loading="lazy" />
           <span>
             <small>Next artist</small>
             <strong>{next.data.name}</strong>

@@ -35,12 +35,12 @@ const directions = 'https://www.google.com/maps/dir/?api=1&destination=' + encod
       </div>
       <div>
         <h3>Get in touch</h3>
-        <p>
-          <a href={tel}>{site.phone}</a><br />
-          <a href={`mailto:${site.email}`}>{site.email}</a>
+        <p class="contact-links">
+          <a class="tap" href={tel}>{site.phone}</a><br />
+          <a class="tap" href={`mailto:${site.email}`}>{site.email}</a>
         </p>
         <Social size={22} />
-        <p class="review"><a href={site.review_url} target="_blank" rel="noopener">Leave us a Google review</a></p>
+        <p class="review"><a class="tap" href={site.review_url} target="_blank" rel="noopener">Leave us a Google review</a></p>
       </div>
     </div>
   </div>
@@ -97,6 +97,12 @@ const directions = 'https://www.google.com/maps/dir/?api=1&destination=' + encod
   .review {
     margin-top: 1rem;
     font-size: 0.95rem;
+  }
+  /* Phone and email are tapped to call or write; give them full-size tap areas */
+  .tap {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .map {
     display: block;

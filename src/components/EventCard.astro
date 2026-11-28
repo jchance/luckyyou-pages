@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import Img from './Img.astro';
 import { url } from '../lib/url';
 import { badge, endsAt, formatShortDay, formatTime } from '../lib/events';
 
@@ -15,7 +16,7 @@ const b = badge(event);
 
 <article class:list={['event', { compact }]} data-ends={endsAt(event).toISOString()}>
   <a href={url(`/events/${event.id}/`)}>
-    {e.image && <img class="flyer" src={url(e.image)} alt="" loading="lazy" />}
+    {e.image && <Img class="flyer" src={e.image} alt="" sizes="120px" loading="lazy" />}
     <span class="date" aria-hidden="true">
       <span class="m">{b.month}</span>
       <span class="d">{b.day}</span>

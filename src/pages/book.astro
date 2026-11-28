@@ -1,5 +1,6 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
+import Img from '../components/Img.astro';
 import Base from '../layouts/Base.astro';
 import { url, styleList } from '../lib/url';
 import { isVenue } from '../lib/socials';
@@ -32,7 +33,7 @@ const linkLabel = (href: string) => {
       artists.map((a) => (
         <li>
           <a class="photo" href={url(`/artists/${a.id}/`)} tabindex="-1" aria-hidden="true">
-            <img src={url(a.data.photo)} alt="" loading="lazy" />
+            <Img src={a.data.photo} alt="" sizes="140px" loading="lazy" />
           </a>
           <div class="info">
             <h2>{a.data.name}</h2>

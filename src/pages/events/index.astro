@@ -1,9 +1,9 @@
 ---
 import { getEntry, render } from 'astro:content';
+import Img from '../../components/Img.astro';
 import Base from '../../layouts/Base.astro';
 import EventCard from '../../components/EventCard.astro';
 import Social from '../../components/Social.astro';
-import { url } from '../../lib/url';
 import { getEvents } from '../../lib/events';
 
 const entry = (await getEntry('pages', 'events'))!;
@@ -29,7 +29,7 @@ const recentPast = past.slice(0, 12);
         <div class="prose message"><Content /></div>
         <p class="follow">Follow the shop for event news:</p>
         <Social size={24} />
-        {page.image && <img src={url(page.image)} alt="" loading="lazy" />}
+        {page.image && <Img src={page.image} alt="" sizes="(min-width: 600px) 560px, 100vw" loading="lazy" />}
       </div>
     </section>
 

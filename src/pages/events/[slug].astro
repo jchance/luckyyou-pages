@@ -1,5 +1,6 @@
 ---
 import { getCollection, getEntry, render } from 'astro:content';
+import Img from '../../components/Img.astro';
 import Base from '../../layouts/Base.astro';
 import { url, absolute } from '../../lib/url';
 import { endsAt, formatDay, formatTime, isAllDay, toIsoWithOffset } from '../../lib/events';
@@ -87,7 +88,7 @@ const jsonLd = {
     {
       e.image && (
         <a class="flyer" href={url(e.image)} target="_blank" rel="noopener">
-          <img src={url(e.image)} alt={e.image_alt ?? `Flyer for ${e.title}`} />
+          <Img src={e.image} alt={e.image_alt ?? `Flyer for ${e.title}`} sizes="(min-width: 860px) 45vw, 100vw" />
         </a>
       )
     }

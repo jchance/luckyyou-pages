@@ -1,8 +1,8 @@
 ---
 import { getEntry } from 'astro:content';
+import Img from '../components/Img.astro';
 import Base from '../layouts/Base.astro';
 import Gallery from '../components/Gallery.astro';
-import { url } from '../lib/url';
 
 const page = (await getEntry('pages', 'shop'))!.data;
 ---
@@ -13,7 +13,7 @@ const page = (await getEntry('pages', 'shop'))!.data;
       <h1>{page.heading ?? page.title}</h1>
       <p class="intro">{page.intro}</p>
     </div>
-    {page.image && <img src={url(page.image)} alt="The lit Lucky You Tattoo Emporium sign over the shop door" />}
+    {page.image && <Img src={page.image} alt="The lit Lucky You Tattoo Emporium sign over the shop door" sizes="(min-width: 800px) 50vw, 100vw" />}
   </section>
   <section class="wrap photos" aria-label="Photos of the shop">
     <Gallery images={page.gallery} label="The shop" alt="Photo of the shop" />

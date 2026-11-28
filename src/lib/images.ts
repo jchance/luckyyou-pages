@@ -1,0 +1,57 @@
+import { readdir } from 'node:fs/promises';
+import { join, relative } from 'node:path';
+import sharp from 'sharp';
+import { url } from './url';
+
+// Smaller WebP copies of every image in public/images, generated at build time
+// (see src/pages/thumbs/[w]/[...path].ts). The originals stay untouched, so Pages CMS
+// uploads keep working; new uploads get their smaller sizes on the next build.
+
+export const THUMB_WIDTHS = [400, 800] as const;
+const PUBLIC = join(process.cwd(), 'public');
+const RASTER = /\.(jpe?g|png|webp)$/i;
+
+/** "/images/artists/sam/sam-001.jpg" -> "/thumbs/400/images/artists/sam/sam-001.webp" */
+export const thumbPath = (src: string, w: number) => `/thumbs/${w}${src.replace(RASTER, '.webp')}`;
+
+/** Every raster image under public/images, as site paths like "/images/…". */
+export async function allImages(): Promise<string[]> {
+  const out: string[] = [];
+  async function walk(dir: string) {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) await walk(full);
+      else if (RASTER.test(entry.name)) out.push('/' + relative(PUBLIC, full).split('\\').join('/'));
+    }
+  }
+  await walk(join(PUBLIC, 'images'));
+  return out;
+}
+
+const sizeCache = new Map<string, Promise<{ width: number; height: number }>>();
+
+/** Pixel size of a public image (cached per build). */
+export function imageSize(src: string) {
+  if (!sizeCache.has(src)) {
+    sizeCache.set(
+      src,
+      sharp(join(PUBLIC, src))
+        .metadata()
+        .then((m) => ({ width: m.width ?? 0, height: m.height ?? 0 })),
+    );
+  }
+  return sizeCache.get(src)!;
+}
+
+/** src, srcset, and intrinsic size for an <img>. Non-raster images (SVG) pass through. */
+export async function responsive(src: string) {
+  if (!RASTER.test(src)) return { src: url(src), srcset: undefined, width: undefined, height: undefined };
+  const { width, height } = await imageSize(src);
+  const candidates = THUMB_WIDTHS.filter((w) => w < width).map((w) => `${url(thumbPath(src, w))} ${w}w`);
+  return {
+    src: url(src),
+    srcset: [...candidates, `${url(src)} ${width}w`].join(', '),
+    width,
+    height,
+  };
+}

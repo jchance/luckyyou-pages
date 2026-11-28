@@ -1,5 +1,6 @@
 ---
 import { url } from '../lib/url';
+import Img from './Img.astro';
 
 interface Props {
   images: string[];
@@ -11,13 +12,13 @@ interface Props {
 const { images, label, alt = `${label}` } = Astro.props;
 ---
 
-<div class="gallery" data-gallery>
+<div class="gallery" data-gallery data-alt={alt}>
   <ul class="masonry">
     {
       images.map((src, i) => (
         <li>
-          <button type="button" class="thumb" data-index={i} aria-label={`View larger: ${alt}, ${i + 1} of ${images.length}`}>
-            <img src={url(src)} alt="" loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+          <button type="button" class="thumb" data-index={i} data-full={url(src)} aria-label={`View larger: ${alt}, ${i + 1} of ${images.length}`}>
+            <Img src={src} alt="" sizes="(min-width: 1100px) 290px, (min-width: 700px) 33vw, 50vw" loading={i < 6 ? 'eager' : 'lazy'} />
           </button>
         </li>
       ))
@@ -43,7 +44,8 @@ const { images, label, alt = `${label}` } = Astro.props;
     let index = 0;
     const show = (i: number) => {
       index = (i + thumbs.length) % thumbs.length;
-      big.src = thumbs[index].querySelector('img')!.src;
+      big.src = thumbs[index].dataset.full!;
+      big.alt = `${gallery.dataset.alt}, ${index + 1} of ${thumbs.length}`;
       caption.textContent = `${index + 1} of ${thumbs.length}`;
     };
     thumbs.forEach((t, i) =>
