@@ -59,6 +59,7 @@ const jsonLd = {
         accounts.length > 0 && (
           <section class="accounts" aria-labelledby="accounts-title">
             <h2 id="accounts-title">{a.short_name}'s official accounts</h2>
+            {note && <p class="note">{note}</p>}
             <ul>
               {accounts.map((s) => (
                 <li>
@@ -72,7 +73,6 @@ const jsonLd = {
                 </li>
               ))}
             </ul>
-            {note && <p class="note">{note}</p>}
           </section>
         )
       }
@@ -164,7 +164,7 @@ const jsonLd = {
     font-weight: 700;
     font-size: var(--step-0);
     color: var(--bone);
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.35rem;
   }
   .accounts ul {
     list-style: none;
@@ -200,10 +200,9 @@ const jsonLd = {
     text-decoration-color: var(--green);
   }
   .note {
-    margin: 1rem 0 0;
-    padding: 0.75rem 1rem;
-    border-left: 3px solid var(--red);
-    background: var(--ink-2);
+    max-width: 62ch;
+    margin: 0 0 0.75rem;
+    color: var(--bone-dim);
     font-size: 0.95rem;
   }
   .work {
