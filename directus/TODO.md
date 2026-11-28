@@ -1,6 +1,6 @@
 # Directus prototype: queued changes
 
-Jason said go on 2026-11-28. Items 1–11 are done; item 12 is in progress. New ideas still go here until the next "go".
+Jason said go on 2026-11-28; everything below is done. New ideas go here until the next "go".
 
 ## 1. Owners add and remove artists
 
@@ -66,11 +66,11 @@ Artists don't use email, so owners need a link they can text.
 
 Goal: save in Directus, see it on http://localhost:4321 in a second or two. Local only; deploy and GitHub setup can wait.
 
-- [ ] Finish the content: the pages collection (item 9), plus the shop info fields the site uses that Directus lacks (description, logo, map location, TikTok, footer credit, accounts note).
-- [ ] Add a read-only "Website" role with a static key; keep the key in the site's gitignored `.env`.
-- [ ] Write a Directus loader for Astro's content collections and use it in `content.config.ts`, keeping the existing schemas so pages barely change. A `.env` setting switches between Directus and the Markdown files.
-- [ ] Render Markdown fields (bios, event bodies) through Astro as now.
-- [ ] Images: switch `Img.astro`, the gallery, lightbox and event share image to Directus image URLs, using Directus resizing for srcset and Directus's stored image sizes.
-- [ ] Live refresh: a Directus flow on save or delete pings the Astro dev server, and an Astro hook reloads content.
-- [ ] Show only Published items (item 10).
-- [ ] Check every page against the current site.
+- [x] Finish the content: the pages collection (item 9), plus the shop info fields the site uses that Directus lacks (description, logo, map location, TikTok, footer credit, accounts note).
+- [x] Add a read-only "Website" role with a static key; keep the key in the site's gitignored `.env`.
+- [x] Write a Directus loader for Astro's content collections and use it in `content.config.ts`, keeping the existing schemas so pages barely change. A `.env` setting switches between Directus and the Markdown files.
+- [x] Render Markdown fields (bios, event bodies) through Astro as now.
+- [x] Images: switch `Img.astro`, the gallery, lightbox and event share image to Directus image URLs, using Directus resizing for srcset and Directus's stored image sizes.
+- [x] Live refresh: the Astro dev server checks Directus's activity log every two seconds and reloads content after a change. (Changed from a Directus flow pinging the site: that would have meant opening the dev server to the local network.)
+- [x] Show only Published items (item 10).
+- [x] Check every page against the current site.

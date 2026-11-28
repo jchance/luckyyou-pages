@@ -12,8 +12,6 @@ import { parse } from 'yaml';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const API = 'http://localhost:8055';
-// The Astro dev server, as seen from inside the Directus container
-const SITE_REFRESH_URL = 'http://host.docker.internal:4321/_refresh-content';
 
 const envFile = join(ROOT, 'directus/.env');
 const env = Object.fromEntries(
@@ -521,6 +519,8 @@ await grant(artist.policy, [
 
 await grant(website.policy, [
   ...read('artists', 'artists_files', 'events', 'pages', 'pages_files', 'shop_info', 'directus_files'),
+  // The local dev server watches the activity log to know when to reload content
+  ['directus_activity', 'read', { fields: ['id', 'collection'] }],
 ]);
 
 // Images on the website load straight from Directus, so anyone can view files.
@@ -667,6 +667,17 @@ await api('POST', '/users', {
 const envText = await readFile(envFile, 'utf8');
 await writeFile(envFile, envText.replace(/\nWEBSITE_TOKEN=.*$/m, '').trimEnd() + `\nWEBSITE_TOKEN=${websiteToken}\n`);
 console.log('website login created (key saved as WEBSITE_TOKEN in directus/.env)');
+// And in the site's own .env, if it reads from Directus (see .env.example)
+const siteEnvFile = join(ROOT, '.env');
+try {
+  const siteEnv = await readFile(siteEnvFile, 'utf8');
+  if (/^DIRECTUS_TOKEN=/m.test(siteEnv)) {
+    await writeFile(siteEnvFile, siteEnv.replace(/^DIRECTUS_TOKEN=.*$/m, `DIRECTUS_TOKEN=${websiteToken}`));
+    console.log('updated DIRECTUS_TOKEN in the site\'s .env');
+  }
+} catch {
+  // No site .env yet
+}
 
 // ---------- "Get sign-in link" button on logins ----------
 await api('POST', '/fields/directus_users', {
@@ -679,29 +690,3 @@ await api('POST', '/fields/directus_users', {
     note: 'Makes a link you can text to an artist so they can set their password. Works once, for 24 hours.',
   }),
 });
-
-// ---------- tell the local site to reload content after every change ----------
-const flow = await api('POST', '/flows', {
-  name: 'Refresh the local website',
-  icon: 'sync',
-  description: 'After any change, pings the Astro dev server so http://localhost:4321 shows it.',
-  status: 'active',
-  trigger: 'event',
-  accountability: '$trigger',
-  options: {
-    type: 'action',
-    scope: ['items.create', 'items.update', 'items.delete'],
-    collections: ['artists', 'artists_files', 'events', 'pages', 'pages_files', 'shop_info', 'directus_files'],
-  },
-});
-const op = await api('POST', '/operations', {
-  flow: flow.id,
-  name: 'Ping the site',
-  key: 'ping_site',
-  type: 'request',
-  position_x: 19,
-  position_y: 1,
-  options: { method: 'POST', url: SITE_REFRESH_URL },
-});
-await api('PATCH', `/flows/${flow.id}`, { operation: op.id });
-console.log('refresh flow created');
