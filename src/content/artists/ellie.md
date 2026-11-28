@@ -10,6 +10,8 @@ photo: /images/artists/ellie/photo.jpg
 portrait: /images/artists/ellie/portrait.jpg
 links:
   - https://www.instagram.com/xtoughtittytattoox/
+  - https://www.tiktok.com/@luckyyoutattooemporium
+  - https://www.facebook.com/profile.php?id=61575699064482
 booking_url: https://venue.ink/@xtoughtittytattoox
 gallery:
   - /images/artists/ellie/ellie-001.jpg
