@@ -74,3 +74,7 @@ Goal: save in Directus, see it on http://localhost:4321 in a second or two. Loca
 - [x] Live refresh: the Astro dev server checks Directus's activity log every two seconds and reloads content after a change. (Changed from a Directus flow pinging the site: that would have meant opening the dev server to the local network.)
 - [x] Show only Published items (item 10).
 - [x] Check every page against the current site.
+
+## 13. Trim the login page for owners
+
+- [ ] Owners see Directus's full user form on a login (theme, language, location, title and so on), most of which they can't change. Hide everything except what matters for managing an artist: name, email, password, status, role (read only) and the sign-in link button.
