@@ -1,0 +1,118 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/url';
+import { badge, endsAt, formatShortDay, formatTime } from '../lib/events';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+  /** Compact cards drop the flyer and summary (used for past events). */
+  compact?: boolean;
+}
+const { event, compact = false } = Astro.props;
+const e = event.data;
+const b = badge(event);
+---
+
+<article class:list={['event', { compact }]} data-ends={endsAt(event).toISOString()}>
+  <a href={url(`/events/${event.id}/`)}>
+    {e.image && <img class="flyer" src={url(e.image)} alt="" loading="lazy" />}
+    <span class="date" aria-hidden="true">
+      <span class="m">{b.month}</span>
+      <span class="d">{b.day}</span>
+    </span>
+    <span class="text">
+      <span class="when">{formatShortDay(event)}, {formatTime(event)}</span>
+      <strong>{e.title}</strong>
+      {!compact && e.summary && <span class="summary">{e.summary}</span>}
+    </span>
+  </a>
+</article>
+
+<style>
+  .event a {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 1.25rem;
+    align-items: center;
+    padding: 1rem;
+    background: var(--ink-2);
+    border: 1px solid var(--rule);
+    text-decoration: none;
+    color: var(--bone);
+  }
+  .event a:hover {
+    border-color: var(--gold);
+  }
+  .event a:hover strong {
+    color: var(--gold-hi);
+  }
+  .flyer {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: #000;
+  }
+  .date {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    aspect-ratio: 1;
+    border: 1px solid var(--gold-lo);
+    color: var(--gold);
+    line-height: 1;
+  }
+  .date .m {
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .date .d {
+    font-family: var(--display);
+    font-size: 2.6rem;
+  }
+  .text {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .when {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--green);
+  }
+  strong {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: var(--step-2);
+    line-height: 1.15;
+    color: var(--gold);
+  }
+  .summary {
+    color: var(--bone-dim);
+    font-size: 0.95rem;
+  }
+  /* Full cards show the flyer when there is one; compact cards always show the date. */
+  .event:not(.compact) .flyer + .date,
+  .compact .flyer {
+    display: none;
+  }
+  .compact a {
+    grid-template-columns: 64px 1fr;
+    padding: 0.75rem;
+    background: transparent;
+  }
+  .compact .date .d {
+    font-size: 1.6rem;
+  }
+  .compact strong {
+    font-size: var(--step-1);
+  }
+  .compact .when {
+    color: var(--bone-dim);
+    font-weight: 600;
+  }
+  @media (max-width: 480px) {
+    .event a {
+      grid-template-columns: 88px 1fr;
+      gap: 1rem;
+    }
+  }
+</style>

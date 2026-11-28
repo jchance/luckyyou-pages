@@ -1,0 +1,115 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import EventCard from '../../components/EventCard.astro';
+import Social from '../../components/Social.astro';
+import { url } from '../../lib/url';
+import { getEvents } from '../../lib/events';
+
+const entry = (await getEntry('pages', 'events'))!;
+const page = entry.data;
+const { Content } = await render(entry);
+const { upcoming, past } = await getEvents();
+const recentPast = past.slice(0, 12);
+---
+
+<Base title={page.title} description={page.description}>
+  <div class="wrap page-head">
+    <h1>{page.heading ?? page.title}</h1>
+    {page.intro && <p>{page.intro}</p>}
+  </div>
+
+  <div class="wrap">
+    <section aria-labelledby="upcoming-title" class="upcoming">
+      <h2 id="upcoming-title" class="visually-hidden">Upcoming events</h2>
+      <ul class="list" data-upcoming>
+        {upcoming.map((event) => <li><EventCard event={event} /></li>)}
+      </ul>
+      <div class="empty" data-empty hidden={upcoming.length > 0}>
+        <div class="prose message"><Content /></div>
+        <p class="follow">Follow the shop for event news:</p>
+        <Social size={24} />
+        {page.image && <img src={url(page.image)} alt="" loading="lazy" />}
+      </div>
+    </section>
+
+    <section aria-labelledby="past-title" class="past" data-past-section hidden={recentPast.length === 0}>
+      <h2 id="past-title">Past events</h2>
+      <ul class="list compact" data-past>
+        {recentPast.map((event) => <li><EventCard event={event} compact /></li>)}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  // The list is built ahead of time, so an event can end before the next rebuild.
+  // Move anything that has already ended into "Past events".
+  const upcoming = document.querySelector('[data-upcoming]');
+  const past = document.querySelector('[data-past]');
+  const now = Date.now();
+  upcoming?.querySelectorAll<HTMLElement>('[data-ends]').forEach((card) => {
+    if (Date.parse(card.dataset.ends!) < now) {
+      card.classList.add('compact');
+      card.querySelector('.summary')?.remove();
+      past?.prepend(card.closest('li')!);
+    }
+  });
+  if (upcoming && !upcoming.children.length) {
+    document.querySelector<HTMLElement>('[data-empty]')!.hidden = false;
+  }
+  if (past?.children.length) {
+    document.querySelector<HTMLElement>('[data-past-section]')!.hidden = false;
+  }
+</script>
+
+<style>
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    max-width: 820px;
+  }
+  .upcoming {
+    padding-bottom: 3rem;
+  }
+  .empty {
+    max-width: 820px;
+  }
+  .message {
+    font-size: var(--step-2);
+    line-height: 1.4;
+    margin-bottom: 1.5rem;
+  }
+  .follow {
+    color: var(--bone-dim);
+    margin-bottom: 0.25rem;
+  }
+  .empty img {
+    margin-top: 2rem;
+    width: 100%;
+    max-width: 560px;
+    outline: 1px solid var(--rule);
+    outline-offset: 6px;
+  }
+  .past {
+    padding: 2rem 0 4rem;
+    border-top: 1px solid var(--rule);
+  }
+  .past h2 {
+    font-size: var(--step-3);
+  }
+  .compact {
+    gap: 0.25rem;
+  }
+</style>

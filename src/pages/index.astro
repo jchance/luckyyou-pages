@@ -1,11 +1,14 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import EventCard from '../components/EventCard.astro';
 import { url } from '../lib/url';
+import { getEvents } from '../lib/events';
 
 const page = (await getEntry('pages', 'home'))!.data;
 const site = (await getEntry('settings', 'site'))!.data;
 const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
+const nextEvents = (await getEvents()).upcoming.slice(0, 3);
 
 // The wall of work: 12 pieces (a full 4×3 or 3×4 grid), taking each artist's first
 // gallery images in turns so neighboring tiles are by different artists.
@@ -42,6 +45,24 @@ const wall = Array.from({ length: rounds }, (_, round) =>
       }
     </ul>
   </section>
+
+  {
+    nextEvents.length > 0 && (
+      <section class="coming-up wrap" aria-labelledby="events-title" data-coming-up>
+        <div class="coming-head">
+          <h2 id="events-title">Coming up</h2>
+          <a href={url('/events/')}>All events</a>
+        </div>
+        <ul>
+          {nextEvents.map((event) => (
+            <li>
+              <EventCard event={event} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 
   <section class="artists" aria-labelledby="artists-title">
     <div class="wrap">
@@ -80,7 +101,36 @@ const wall = Array.from({ length: rounds }, (_, round) =>
   }
 </Base>
 
+<script>
+  // Drop events that ended after the last rebuild; hide the strip if none are left.
+  const strip = document.querySelector<HTMLElement>('[data-coming-up]');
+  if (strip) {
+    strip.querySelectorAll<HTMLElement>('[data-ends]').forEach((card) => {
+      if (Date.parse(card.dataset.ends!) < Date.now()) card.closest('li')!.remove();
+    });
+    if (!strip.querySelector('li')) strip.hidden = true;
+  }
+</script>
+
 <style>
+  .coming-up {
+    padding-bottom: clamp(3rem, 6vw, 4.5rem);
+  }
+  .coming-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .coming-up ul {
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+    gap: 1rem;
+  }
+
   /* Hero: the pitch on the left, a wall of real work on the right */
   .hero {
     display: grid;

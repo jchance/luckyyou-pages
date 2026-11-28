@@ -1,0 +1,188 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url, absolute } from '../../lib/url';
+import { endsAt, formatDay, formatTime, isAllDay, toIsoWithOffset } from '../../lib/events';
+
+export async function getStaticPaths() {
+  const events = await getCollection('events');
+  return events.map((event) => ({ params: { slug: event.id }, props: { event } }));
+}
+
+const { event } = Astro.props;
+const e = event.data;
+const { Content } = await render(event);
+const site = (await getEntry('settings', 'site'))!.data;
+
+const atShop = !e.location;
+const location = e.location ?? `${site.name}, ${site.address_line1}, ${site.address_line2}`;
+const mapLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(atShop ? site.map_query : e.location!);
+const ended = endsAt(event) < new Date();
+const description = e.summary ?? `${e.title} at ${site.name}, ${formatDay(event)}.`;
+
+// Event markup so search engines can show the date, place, and flyer.
+const [locality, rest = ''] = site.address_line2.split(',').map((s) => s.trim());
+const [region, postalCode] = rest.split(/\s+/);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: e.title,
+  startDate: toIsoWithOffset(e.start),
+  ...(e.end && { endDate: toIsoWithOffset(e.end) }),
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  description,
+  ...(e.image && { image: [absolute(e.image, Astro.site)] }),
+  location: atShop
+    ? {
+        '@type': 'Place',
+        name: site.name,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: site.address_line1,
+          addressLocality: locality,
+          addressRegion: region,
+          postalCode,
+          addressCountry: 'US',
+        },
+      }
+    : { '@type': 'Place', name: e.location, address: e.location },
+  organizer: { '@type': 'Organization', name: site.name, url: absolute('/', Astro.site) },
+  ...(e.link && { offers: { '@type': 'Offer', url: e.link } }),
+};
+---
+
+<Base
+  title={e.title}
+  description={description}
+  shareImage={e.image ? { src: `/events/${event.id}/share.jpg`, alt: e.image_alt ?? `Flyer for ${e.title}` } : undefined}
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+
+  <article class="wrap event" data-ends={endsAt(event).toISOString()}>
+    <div class="info">
+      <p class="back"><a href={url('/events/')}>All events</a></p>
+      <p class="ended" data-ended hidden={!ended}>This event has ended.</p>
+      <h1>{e.title}</h1>
+      <dl class="facts">
+        <div>
+          <dt>Date</dt>
+          <dd>{formatDay(event)}</dd>
+        </div>
+        <div>
+          <dt>Time</dt>
+          <dd>{formatTime(event)}{!isAllDay(event) && <span class="tz"> Eastern</span>}</dd>
+        </div>
+        <div>
+          <dt>Where</dt>
+          <dd><a href={mapLink} target="_blank" rel="noopener">{location}</a></dd>
+        </div>
+      </dl>
+      <div class="actions" data-actions hidden={ended}>
+        {e.link && <a class="btn btn-gold" href={e.link} target="_blank" rel="noopener">{e.link_label ?? 'More info'}</a>}
+        <a class={e.link ? 'btn btn-line' : 'btn btn-gold'} href={url(`/events/${event.id}.ics`)} download>Add to calendar</a>
+      </div>
+      <div class="prose details"><Content /></div>
+    </div>
+    {
+      e.image && (
+        <a class="flyer" href={url(e.image)} target="_blank" rel="noopener">
+          <img src={url(e.image)} alt={e.image_alt ?? `Flyer for ${e.title}`} />
+        </a>
+      )
+    }
+  </article>
+</Base>
+
+<script>
+  // Built ahead of time, so check on the visitor's clock whether the event is over.
+  const article = document.querySelector<HTMLElement>('[data-ends]');
+  if (article && Date.parse(article.dataset.ends!) < Date.now()) {
+    document.querySelector<HTMLElement>('[data-ended]')!.hidden = false;
+    document.querySelector<HTMLElement>('[data-actions]')!.hidden = true;
+  }
+</script>
+
+<style>
+  .event {
+    display: grid;
+    gap: 2.5rem;
+    padding: clamp(2rem, 5vw, 3.5rem) 0 4rem;
+    align-items: start;
+  }
+  .back {
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+  }
+  .back a::before {
+    content: '‹ ';
+  }
+  .ended {
+    display: inline-block;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--bone-dim);
+    color: var(--bone-dim);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .ended[hidden] {
+    display: none;
+  }
+  h1 {
+    font-size: var(--step-5);
+    text-wrap: balance;
+  }
+  .facts {
+    margin: 1.5rem 0 2rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  dt {
+    color: var(--bone-dim);
+  }
+  dd {
+    margin: 0;
+    font-weight: 700;
+  }
+  .tz {
+    font-weight: 400;
+    color: var(--bone-dim);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+  }
+  .actions[hidden] {
+    display: none;
+  }
+  .details {
+    font-size: var(--step-1);
+  }
+  .flyer img {
+    width: 100%;
+    max-height: 85vh;
+    object-fit: contain;
+    background: #000;
+    outline: 1px solid var(--rule);
+    outline-offset: 6px;
+  }
+  @media (min-width: 860px) {
+    .event {
+      grid-template-columns: 1.1fr 1fr;
+      gap: 4rem;
+    }
+    .flyer {
+      position: sticky;
+      top: 110px;
+    }
+  }
+</style>

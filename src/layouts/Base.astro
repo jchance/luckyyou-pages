@@ -8,17 +8,20 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
-  /** Skip the shared visit section at the bottom (the booking page has its own). */
+  /** Skip the shared visit section at the bottom. */
   contact?: boolean;
+  /** A page-specific 1200x630 share image (absolute or site path) and its description. */
+  shareImage?: { src: string; alt: string };
 }
 
 const site = (await getEntry('settings', 'site'))!.data;
 const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
-const { title, description = site.description, contact = true } = Astro.props;
+const { title, description = site.description, contact = true, shareImage } = Astro.props;
 
 const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
-const ogImage = absolute('/images/site/og-image.jpg', Astro.site);
+const ogImage = absolute(shareImage?.src ?? '/images/site/og-image.jpg', Astro.site);
+const ogAlt = shareImage?.alt ?? `${site.name} logo in gold and green on black`;
 const path = Astro.url.pathname.replace(/\/$/, '');
 const current = (href: string) => (path === url(href).replace(/\/$/, '') ? 'page' : undefined);
 const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/, ''));
@@ -43,7 +46,7 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${site.name} logo in gold and green on black`} />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
 
@@ -53,6 +56,7 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Rye&display=swap"
       rel="stylesheet"
     />
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to main content</a>

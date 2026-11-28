@@ -70,4 +70,26 @@ const artists = defineCollection({
   }),
 });
 
-export const collections = { settings, pages, artists };
+// Event times are local wall-clock times in the shop's time zone, as Pages CMS saves them
+// ("2026-12-13T14:00"). YAML may read a bare date ("2026-12-13") as a Date, so accept both.
+const wallTime = z
+  .union([z.string(), z.date()])
+  .transform((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v.trim().replace(' ', 'T').slice(0, 16)))
+  .refine((v) => /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(v), 'Use a date like 2026-12-13 or 2026-12-13T14:00');
+
+const events = defineCollection({
+  loader: glob({ base: './src/content/events', pattern: '*.md' }),
+  schema: z.object({
+    title: z.string(),
+    start: wallTime,
+    end: optional(wallTime),
+    summary: optional(z.string()),
+    image: optional(image),
+    image_alt: optional(z.string()),
+    location: optional(z.string()),
+    link: optional(link),
+    link_label: optional(z.string()),
+  }),
+});
+
+export const collections = { settings, pages, artists, events };

@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Rebuild nightly so events that have ended move to "Past events".
+  # 05:15 UTC is 12:15 am Eastern in winter, 1:15 am in summer.
+  schedule:
+    - cron: '15 5 * * *'
 
 permissions:
   contents: read

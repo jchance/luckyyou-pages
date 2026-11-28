@@ -71,6 +71,69 @@ content:
         options:
           media: false
 
+  - name: events
+    label: Events
+    type: collection
+    path: src/content/events
+    filename:
+      template: "{title}.md"
+      field: create
+    view:
+      fields: [title, start]
+      primary: title
+      sort: [start, title]
+      default:
+        sort: start
+        order: desc
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: start
+        label: Starts
+        description: Eastern time.
+        type: date
+        required: true
+        options:
+          time: true
+          format: yyyy-MM-dd'T'HH:mm
+      - name: end
+        label: Ends
+        description: Optional. Leave empty if there's no set end time.
+        type: date
+        default: ""
+        options:
+          time: true
+          format: yyyy-MM-dd'T'HH:mm
+      - name: summary
+        description: One or two sentences for the events list.
+        type: text
+      - name: image
+        label: Flyer or photo
+        type: image
+        options:
+          path: public/images/events
+      - name: image_alt
+        label: Flyer description
+        description: Describe the flyer for people who can't see it, including any key details written on it.
+        type: text
+      - name: location
+        description: Optional. Leave empty if it's at the shop.
+        type: string
+      - name: link
+        label: Link
+        description: Optional. Tickets, a Facebook event, or a sign-up form.
+        type: string
+      - name: link_label
+        label: Link button text
+        description: Optional, for example "Get tickets". Defaults to "More info".
+        type: string
+      - name: body
+        label: Details
+        type: rich-text
+        options:
+          media: false
+
   - name: pages
     label: Pages
     type: group
@@ -135,8 +198,9 @@ content:
           - { name: title, type: string, required: true }
           - { name: description, label: Search description, type: text }
           - { name: heading, type: string }
-          - { name: image, type: image, options: { path: public/images/site } }
-          - { name: body, label: Text, type: rich-text, options: { media: false } }
+          - { name: intro, type: text, description: Shown above the list of events. }
+          - { name: image, label: Photo when nothing is scheduled, type: image, options: { path: public/images/site } }
+          - { name: body, label: Message when nothing is scheduled, type: rich-text, options: { media: false } }
 
       - name: book
         label: Book Now
