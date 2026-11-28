@@ -1,0 +1,113 @@
+---
+name: Sam Ramsey
+short_name: Sam
+role: Tattoo artist
+order: 1
+photo: /images/artists/sam/photo.jpg
+portrait: /images/artists/sam/portrait.jpg
+instagram: https://www.instagram.com/2.can.sam/
+booking_url: https://venue.ink/@2.can.sam
+gallery:
+  - /images/artists/sam/sam-001.jpg
+  - /images/artists/sam/sam-002.jpg
+  - /images/artists/sam/sam-003.jpg
+  - /images/artists/sam/sam-004.jpg
+  - /images/artists/sam/sam-005.jpg
+  - /images/artists/sam/sam-006.jpg
+  - /images/artists/sam/sam-007.jpg
+  - /images/artists/sam/sam-008.jpg
+  - /images/artists/sam/sam-009.jpg
+  - /images/artists/sam/sam-010.jpg
+  - /images/artists/sam/sam-011.jpg
+  - /images/artists/sam/sam-012.jpg
+  - /images/artists/sam/sam-013.jpg
+  - /images/artists/sam/sam-014.jpg
+  - /images/artists/sam/sam-015.jpg
+  - /images/artists/sam/sam-016.jpg
+  - /images/artists/sam/sam-017.jpg
+  - /images/artists/sam/sam-018.jpg
+  - /images/artists/sam/sam-019.jpg
+  - /images/artists/sam/sam-020.jpg
+  - /images/artists/sam/sam-021.jpg
+  - /images/artists/sam/sam-022.jpg
+  - /images/artists/sam/sam-023.jpg
+  - /images/artists/sam/sam-024.jpg
+  - /images/artists/sam/sam-025.jpg
+  - /images/artists/sam/sam-026.jpg
+  - /images/artists/sam/sam-027.jpg
+  - /images/artists/sam/sam-028.jpg
+  - /images/artists/sam/sam-029.jpg
+  - /images/artists/sam/sam-030.jpg
+  - /images/artists/sam/sam-031.jpg
+  - /images/artists/sam/sam-032.jpg
+  - /images/artists/sam/sam-033.jpg
+  - /images/artists/sam/sam-034.jpg
+  - /images/artists/sam/sam-035.jpg
+  - /images/artists/sam/sam-036.jpg
+  - /images/artists/sam/sam-037.jpg
+  - /images/artists/sam/sam-038.jpg
+  - /images/artists/sam/sam-039.jpg
+  - /images/artists/sam/sam-040.jpg
+  - /images/artists/sam/sam-041.jpg
+  - /images/artists/sam/sam-042.jpg
+  - /images/artists/sam/sam-043.jpg
+  - /images/artists/sam/sam-044.jpg
+  - /images/artists/sam/sam-045.jpg
+  - /images/artists/sam/sam-046.jpg
+  - /images/artists/sam/sam-047.jpg
+  - /images/artists/sam/sam-048.jpg
+  - /images/artists/sam/sam-049.jpg
+  - /images/artists/sam/sam-050.jpg
+  - /images/artists/sam/sam-051.jpg
+  - /images/artists/sam/sam-052.jpg
+  - /images/artists/sam/sam-053.jpg
+  - /images/artists/sam/sam-054.jpg
+  - /images/artists/sam/sam-055.jpg
+  - /images/artists/sam/sam-056.jpg
+  - /images/artists/sam/sam-057.jpg
+  - /images/artists/sam/sam-058.jpg
+  - /images/artists/sam/sam-059.jpg
+  - /images/artists/sam/sam-060.jpg
+  - /images/artists/sam/sam-061.jpg
+  - /images/artists/sam/sam-062.jpg
+  - /images/artists/sam/sam-063.jpg
+  - /images/artists/sam/sam-064.jpg
+  - /images/artists/sam/sam-065.jpg
+  - /images/artists/sam/sam-066.jpg
+  - /images/artists/sam/sam-067.jpg
+  - /images/artists/sam/sam-068.jpg
+  - /images/artists/sam/sam-069.jpg
+  - /images/artists/sam/sam-070.jpg
+  - /images/artists/sam/sam-071.jpg
+  - /images/artists/sam/sam-072.jpg
+  - /images/artists/sam/sam-073.jpg
+  - /images/artists/sam/sam-074.jpg
+  - /images/artists/sam/sam-075.jpg
+  - /images/artists/sam/sam-076.jpg
+  - /images/artists/sam/sam-077.jpg
+  - /images/artists/sam/sam-078.jpg
+  - /images/artists/sam/sam-079.jpg
+  - /images/artists/sam/sam-080.jpg
+  - /images/artists/sam/sam-081.jpg
+  - /images/artists/sam/sam-082.jpg
+  - /images/artists/sam/sam-083.jpg
+  - /images/artists/sam/sam-084.jpg
+  - /images/artists/sam/sam-085.jpg
+  - /images/artists/sam/sam-086.jpg
+  - /images/artists/sam/sam-087.jpg
+  - /images/artists/sam/sam-088.jpg
+  - /images/artists/sam/sam-089.jpg
+  - /images/artists/sam/sam-090.jpg
+  - /images/artists/sam/sam-091.jpg
+  - /images/artists/sam/sam-092.jpg
+  - /images/artists/sam/sam-093.jpg
+  - /images/artists/sam/sam-094.jpg
+  - /images/artists/sam/sam-095.jpg
+  - /images/artists/sam/sam-096.jpg
+  - /images/artists/sam/sam-097.jpg
+  - /images/artists/sam/sam-098.jpg
+  - /images/artists/sam/sam-099.jpg
+  - /images/artists/sam/sam-100.jpg
+---
+
+Bio coming soon!

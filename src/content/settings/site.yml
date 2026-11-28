@@ -1,0 +1,22 @@
+name: Lucky You Tattoo Emporium
+description: >-
+  Award-winning custom tattoos & piercings in Griffin, GA. Judgement-free shop
+  for all ages. Book your appointment at Lucky You Tattoo Emporium - where
+  artistry meets personality.
+logo: /images/site/logo.png
+address_line1: 524 W Solomon St
+address_line2: Griffin, GA 30223
+phone: (678) 692-6594
+email: luckyyoutattooappts@gmail.com
+hours:
+  - days: Tuesday-Saturday
+    time: 12–7 PM
+  - days: Sunday-Monday
+    time: Closed
+review_url: https://www.google.com/search?q=Lucky+You+Tattoo+Emporium+Reviews#lrd=0x88f48b2d1340e749:0x5db2fa9236e908f8,3,,,,
+map_query: Lucky You Tattoo Emporium, 524 W Solomon St, Griffin, GA 30223
+instagram: https://www.instagram.com/luckyyoutattooemporium_/
+facebook: https://www.facebook.com/profile.php?id=61575699064482
+tiktok: https://www.tiktok.com/@luckyyoutattooemporium
+booking_form_endpoint: ''
+credit: Site designed with love by Foundry 237.
