@@ -1,7 +1,7 @@
 ---
 name: Kyleigh Smith
 short_name: Kyleigh
-role: Tattoo artist
+role: Tattoo Artist
 order: 3
 styles:
   - Illustrative

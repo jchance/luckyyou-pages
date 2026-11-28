@@ -32,7 +32,7 @@ content:
         type: string
         required: true
       - name: role
-        description: Shown under the artist's name. Leave empty for Tattoo artist.
+        description: Shown under the artist's name. Leave empty for Tattoo Artist.
         type: string
       - name: styles
         label: Tattoo styles

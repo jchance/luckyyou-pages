@@ -1,7 +1,7 @@
 ---
 name: Ellie Chase-Ramsey
 short_name: Ellie
-role: Tattoo artist
+role: Owner / Tattoo Artist
 order: 2
 styles:
   - Neotraditional

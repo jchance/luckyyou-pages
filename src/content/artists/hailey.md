@@ -1,7 +1,7 @@
 ---
 name: Hailey Collins
 short_name: Hailey
-role: Tattoo artist
+role: Tattoo Artist
 order: 4
 styles:
   - Traditional

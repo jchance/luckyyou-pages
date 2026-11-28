@@ -1,7 +1,7 @@
 ---
 name: Isabella Lena
 short_name: Isabella
-role: Tattoo artist
+role: Tattoo Artist
 order: 5
 styles:
   - Blackwork

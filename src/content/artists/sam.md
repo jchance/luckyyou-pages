@@ -1,7 +1,7 @@
 ---
 name: Sam Ramsey
 short_name: Sam
-role: Tattoo artist
+role: Owner / Tattoo Artist
 order: 1
 styles:
   - Traditional
