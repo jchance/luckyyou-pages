@@ -3,9 +3,10 @@
 // Run from the repo root: node directus/verify.mjs
 import { readFile } from 'node:fs/promises';
 
-const API = 'http://localhost:8055';
+// DIRECTUS_API and DIRECTUS_ENV_FILE point this at a throwaway copy for testing
+const API = process.env.DIRECTUS_API ?? 'http://localhost:8055';
 const env = Object.fromEntries(
-  (await readFile(new URL('.env', import.meta.url), 'utf8'))
+  (await readFile(process.env.DIRECTUS_ENV_FILE ?? new URL('.env', import.meta.url), 'utf8'))
     .split('\n')
     .filter((l) => /^[A-Z_]+=/.test(l))
     .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]),
@@ -136,7 +137,7 @@ check(`Sam can't make a sign-in link for Ellie (an owner)`, r.status === 403, r.
 r = await kyleigh('POST', `/signin-link/${tempId}`);
 check(`Kyleigh can't make sign-in links`, r.status === 403, r.status);
 r = await sam('POST', `/signin-link/${tempId}`);
-check('Sam can make a sign-in link for an artist', r.status === 200 && r.data?.url?.startsWith('http://localhost:8055/admin/reset-password?token='), r.status);
+check('Sam can make a sign-in link for an artist', r.status === 200 && r.data?.url?.startsWith(`${API}/admin/reset-password?token=`), r.status);
 const linkToken = r.data ? new URL(r.data.url).searchParams.get('token') : null;
 const newPassword = `Test-${Math.random().toString(36).slice(2)}`;
 r = await client()('POST', '/auth/password/reset', { token: linkToken, password: newPassword });
@@ -161,6 +162,44 @@ if (r.data) await sam('DELETE', `/shares/${r.data.id}`);
 r = await sam('POST', '/shares', { collection: 'events', item: '1', name: 'verify test', role: roleId('Administrator') });
 check(`Sam can't make an admin-level share link`, denied(r), r.status);
 if (r.data) await admin('DELETE', `/shares/${r.data.id}`);
+
+console.log('\nSave-time checks');
+r = await kyleigh('PATCH', `/items/artists/${k.id}`, { booking_url: 'venue.ink/@nope' });
+check(`A booking link without https:// is refused`, r.status === 400, r.status);
+r = await kyleigh('PATCH', `/items/artists/${k.id}`, { links: ['instagram.com/nope'] });
+check(`A social account link without https:// is refused`, r.status === 400, r.status);
+r = await kyleigh('PATCH', `/items/artists/${k.id}`, { booking_url: null });
+const kyleighBooking = (await admin('GET', `/items/artists/${k.id}?fields=booking_url`)).data?.booking_url;
+check('An empty booking link is fine', r.status === 200, r.status);
+await admin('PATCH', `/items/artists/${k.id}`, { booking_url: kyleighBooking ?? null });
+r = await sam('POST', '/items/events', { title: 'Bad slug', slug: 'Bad Slug!', start: '2027-01-01T12:00:00' });
+check(`A page address with spaces or capitals is refused`, r.status === 400, r.status);
+if (r.data) await admin('DELETE', `/items/events/${r.data.id}`);
+
+console.log('\nPhotos and landing');
+{
+  // A 3,600 x 2,400 test image, uploaded the way an artist would
+  const { default: sharpLib } = await import('sharp').catch(() => ({ default: null }));
+  if (sharpLib) {
+    const big = await sharpLib({ create: { width: 3600, height: 2400, channels: 3, background: '#c9a44c' } }).jpeg().toBuffer();
+    const form = new FormData();
+    form.append('file', new Blob([big], { type: 'image/jpeg' }), 'verify-big-photo.jpg');
+    const kyleighToken = await signIn(env.KYLEIGH_EMAIL, env.KYLEIGH_PASSWORD);
+    const up = await fetch(`${API}/files`, { method: 'POST', headers: { Authorization: `Bearer ${kyleighToken}` }, body: form }).then((x) => x.json());
+    let size = null;
+    for (let i = 0; i < 20 && up.data; i++) {
+      await new Promise((ok) => setTimeout(ok, 500));
+      size = (await admin('GET', `/files/${up.data.id}?fields=width,height`)).data;
+      if (size?.width && size.width <= 2400) break;
+    }
+    check('Big uploaded photos are shrunk to 2,400px', size?.width === 2400 && size?.height === 1600, JSON.stringify(size));
+    if (up.data) await admin('DELETE', `/files/${up.data.id}`);
+  } else {
+    check('Big uploaded photos are shrunk (needs sharp from the site\'s node_modules)', false);
+  }
+}
+const kyleighUser = (await admin('GET', `/users/${userId(env.KYLEIGH_EMAIL)}?fields=last_page`)).data;
+check('Artists open on their own profile until they go elsewhere', typeof kyleighUser?.last_page === 'string' && kyleighUser.last_page.startsWith('/content/artists/'), kyleighUser?.last_page);
 
 console.log('\nWebsite key');
 const site = client(env.WEBSITE_TOKEN);
