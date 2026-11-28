@@ -13,20 +13,45 @@ const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b
   </div>
   <ul class="wrap team">
     {
-      artists.map((a) => (
-        <li>
-          <a href={url(`/artists/${a.id}/`)}>
-            <span class="photos">
-              <img class="photo" src={url(a.data.photo)} alt="" loading="lazy" />
-              {a.data.gallery.slice(0, 3).map((src) => (
-                <img class="piece" src={url(src)} alt="" loading="lazy" />
-              ))}
-            </span>
-            <strong>{a.data.name}</strong>
-            <span class="role">{a.data.role}</span>
-          </a>
-        </li>
-      ))
+      artists.map((a) => {
+        const page = url(`/artists/${a.id}/`);
+        const booking = a.data.booking_url;
+        return (
+          <li>
+            <a class="photo" href={page} tabindex="-1" aria-hidden="true">
+              <img src={url(a.data.photo)} alt="" loading="lazy" />
+            </a>
+            <div class="info">
+              <h2>
+                <a href={page}>{a.data.name}</a>
+              </h2>
+              <p class="role">{a.data.role}</p>
+              <ul class="pieces" aria-label={`Recent work by ${a.data.short_name}`}>
+                {a.data.gallery.slice(0, 4).map((src) => (
+                  <li>
+                    <a href={page} tabindex="-1">
+                      <img src={url(src)} alt={`Tattoo by ${a.data.short_name}`} loading="lazy" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <div class="links">
+                <a class="btn btn-line" href={page}>
+                  See all {a.data.gallery.length} pieces
+                </a>
+                <a
+                  class="btn btn-gold"
+                  href={booking || url('/book/')}
+                  target={booking ? '_blank' : undefined}
+                  rel={booking ? 'noopener' : undefined}
+                >
+                  Book with {a.data.short_name}
+                </a>
+              </div>
+            </div>
+          </li>
+        );
+      })
     }
   </ul>
 </Base>
@@ -36,48 +61,77 @@ const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b
     list-style: none;
     padding: 0 0 4rem;
     margin-block: 0;
+  }
+  /* One artist per row: their photo, then name, a strip of recent work, and links */
+  .team > li {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-    gap: 3rem 2rem;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--rule);
   }
-  .team a {
-    display: block;
-    text-decoration: none;
+  .team > li:first-child {
+    border-top: 0;
+    padding-top: 0.5rem;
   }
-  /* The artist's photo with three of their pieces beside it */
-  .photos {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    grid-template-rows: repeat(3, 1fr);
-    gap: 4px;
-    aspect-ratio: 4 / 3.4;
-    margin-bottom: 1rem;
-  }
-  .photos img {
+  .photo img {
     width: 100%;
-    height: 100%;
+    aspect-ratio: 3 / 2;
     object-fit: cover;
+    object-position: center 30%;
     background: #000;
   }
-  .photo {
-    grid-row: 1 / 4;
+  h2 {
+    font-size: var(--step-4);
+    margin-bottom: 0.1rem;
   }
-  strong {
-    display: block;
-    font-family: var(--display);
-    font-weight: 400;
-    font-size: var(--step-3);
-    color: var(--gold);
-    line-height: 1.1;
+  h2 a {
+    text-decoration: none;
   }
-  .team a:hover strong {
+  h2 a:hover {
     color: var(--gold-hi);
     text-decoration: underline;
     text-decoration-color: var(--green);
     text-decoration-thickness: 2px;
-    text-underline-offset: 0.25em;
+    text-underline-offset: 0.2em;
   }
   .role {
     color: var(--bone-dim);
+    margin-bottom: 1.25rem;
+  }
+  .pieces {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .pieces a {
+    display: block;
+  }
+  .pieces img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: #000;
+  }
+  .pieces a:hover img {
+    opacity: 0.85;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  @media (min-width: 760px) {
+    .team > li {
+      grid-template-columns: minmax(220px, 1fr) 2.6fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .photo img {
+      aspect-ratio: 4 / 5;
+    }
   }
 </style>
