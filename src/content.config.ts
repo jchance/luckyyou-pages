@@ -67,7 +67,7 @@ const artists = defineCollection({
   schema: z.object({
     name: z.string(),
     short_name: z.string(),
-    role: z.union([z.enum(['Tattoo artist', 'Piercer']), blank]).transform((v) => v ?? 'Tattoo artist'),
+    role: z.union([z.string(), blank]).transform((v) => v || 'Tattoo artist'),
     order: z.union([z.number(), blank]).transform((v) => v ?? 99),
     photo: image,
     portrait: optional(image),

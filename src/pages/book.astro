@@ -40,20 +40,20 @@ const map = 'https://www.google.com/maps?output=embed&q=' + encodeURIComponent(s
       </fieldset>
 
       <fieldset>
-        <legend>Your tattoo or piercing</legend>
+        <legend>Your tattoo</legend>
         <div class="two">
           <label>
             Preferred artist
             <select name="artist">
               <option value="">Choose one</option>
-              {artists.map((a) => <option value={a.data.short_name}>{a.data.short_name}{a.data.role === 'Piercer' ? ' (piercer)' : ''}</option>)}
+              {artists.map((a) => <option value={a.data.short_name}>{a.data.short_name}</option>)}
               <option>No preference</option>
             </select>
           </label>
           <label>Placement on body <input name="placement" /></label>
         </div>
         <label>
-          Approximate size (tattoos only)
+          Approximate size
           <select name="size"><option value="">Choose one</option>{page.sizes.map((s) => <option>{s}</option>)}</select>
         </label>
         <label>Describe your idea <textarea name="idea" rows="4"></textarea></label>

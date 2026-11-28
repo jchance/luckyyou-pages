@@ -1,6 +1,6 @@
 ---
 title: Book Now
-description: Request a tattoo or piercing appointment at Lucky You Tattoo Emporium.
+description: Request a tattoo appointment at Lucky You Tattoo Emporium.
 heading: Book With Us
 sizes:
   - Small (2–3”)

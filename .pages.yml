@@ -32,9 +32,8 @@ content:
         type: string
         required: true
       - name: role
-        type: select
-        options:
-          values: [Tattoo artist, Piercer]
+        description: Shown under the artist's name. Leave empty for Tattoo artist.
+        type: string
       - name: order
         label: Menu order
         description: Lower numbers come first.
