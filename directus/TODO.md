@@ -1,66 +1,66 @@
 # Directus prototype: queued changes
 
-Waiting for Jason's "go". Add to this list as ideas come up; do them together.
+Jason said go on 2026-11-28. Items 1–11 are done; item 12 is in progress. New ideas still go here until the next "go".
 
 ## 1. Owners add and remove artists
 
-- [ ] Owners can create logins, locked to the Artist role (validation rule), with only name, email, password and status editable.
-- [ ] Owners can edit and suspend Artist logins only. They can't touch Owner or Administrator logins, or change anyone's role.
-- [ ] Owners can pick the new login in an artist profile's owner field.
-- [ ] Removing an artist means suspending the login, not deleting it. It can be turned back on later.
-- [ ] Deleting a profile leaves its photos in the file library; note that for admin cleanup.
+- [x] Owners can create logins, locked to the Artist role (validation rule), with only name, email, password and status editable.
+- [x] Owners can edit and suspend Artist logins only. They can't touch Owner or Administrator logins, or change anyone's role.
+- [x] Owners can pick the new login in an artist profile's owner field.
+- [x] Removing an artist means suspending the login, not deleting it. It can be turned back on later.
+- [x] Deleting a profile leaves its photos in the file library; note that for admin cleanup.
 
 ## 2. "Get sign-in link" for texting
 
 Artists don't use email, so owners need a link they can text.
 
-- [ ] Endpoint extension: builds a Directus set-password link the same way Directus does for its emails, signed with the server's secret.
+- [x] Endpoint extension: builds a Directus set-password link the same way Directus does for its emails, signed with the server's secret.
   - The requester must be an Owner; the target must be an Artist login.
   - The link expires after 24 hours and stops working once used, because it's tied to the current password.
-- [ ] Interface extension: a "Get sign-in link" button on a login in the User Directory, showing the link with a copy button.
-- [ ] Works for new artists (first password) and forgotten passwords.
-- [ ] Load both from `directus/extensions` in Docker Compose.
-- [ ] Retest after any Directus upgrade, since it depends on how Directus builds its reset links internally.
+- [x] Interface extension: a "Get sign-in link" button on a login in the User Directory, showing the link with a copy button.
+- [x] Works for new artists (first password) and forgotten passwords.
+- [x] Load both from `directus/extensions` in Docker Compose.
+- [x] Retest after any Directus upgrade, since it depends on how Directus builds its reset links internally.
 
 ## 3. Close the gallery gap
 
-- [ ] An artist can currently add an existing photo to someone else's gallery through the API (they can't remove anything). Add a validation rule so artists can only add photos to their own gallery.
+- [x] An artist can currently add an existing photo to someone else's gallery through the API (they can't remove anything). Add a validation rule so artists can only add photos to their own gallery.
 
 ## 4. Checks in verify.mjs
 
-- [ ] Sam can create an Artist login but not an Owner login.
-- [ ] Sam can't suspend or edit Ellie's login or the admin's.
-- [ ] Sam can make a sign-in link for Kyleigh but not for Ellie; Kyleigh can't make one at all.
-- [ ] A used sign-in link stops working.
-- [ ] Kyleigh can't add a photo to Sam's gallery.
+- [x] Sam can create an Artist login but not an Owner login.
+- [x] Sam can't suspend or edit Ellie's login or the admin's.
+- [x] Sam can make a sign-in link for Kyleigh but not for Ellie; Kyleigh can't make one at all.
+- [x] A used sign-in link stops working.
+- [x] Kyleigh can't add a photo to Sam's gallery.
 
 ## 5. Turn off the AI Assistant
 
-- [ ] `AI_ENABLED=false` in docker-compose.yml. (Already applied early by mistake in commit 1d889d8; keep it or revert it, Jason's call.)
+- [x] `AI_ENABLED=false` in docker-compose.yml. (Already applied early by mistake in commit 1d889d8; keep it or revert it, Jason's call.)
 
 ## 6. Comments for owners and admin only
 
-- [ ] Turn off comments for artists. Owners and admin keep them.
+- [x] Turn off comments for artists. Owners and admin keep them.
 
 ## 7. Plain-language help text on every field
 
-- [ ] Write a description for every input in every collection (artists, events, shop info, pages), written for non-technical people: what it is, where it shows on the site, and what a good value looks like.
+- [x] Write a description for every input in every collection (artists, events, shop info, pages), written for non-technical people: what it is, where it shows on the site, and what a good value looks like.
 
 ## 8. Fix the file library for owners
 
-- [ ] Logged in as Sam, the Files icon gives "You don't have permission to access collection directus_folders". Owners already have file access, but not folder access. Give owners read access to folders (and create/edit, so they can organize). Check the same screen as an artist, and either fix it for them too or hide it.
+- [x] Logged in as Sam, the Files icon gives "You don't have permission to access collection directus_folders". Owners already have file access, but not folder access. Give owners read access to folders (and create/edit, so they can organize). Check the same screen as an artist, and either fix it for them too or hide it.
 
 ## 9. Add the site's pages
 
-- [ ] The prototype has no pages collection yet, for anyone, admin included. Add one matching the site's pages (home, shop, aftercare, events, book) and their fields from content.config.ts (title, description, heading, intro, award, image, gallery, aftercare tabs), import the current content, and give owners edit access. Artists get read only.
+- [x] The prototype has no pages collection yet, for anyone, admin included. Add one matching the site's pages (home, shop, aftercare, events, book) and their fields from content.config.ts (title, description, heading, intro, award, image, gallery, aftercare tabs), import the current content, and give owners edit access. Artists get read only.
 
 ## 10. Draft / Published status
 
-- [ ] Add a status field (Draft / Published) to artists, events and pages, so an unannounced event or a new artist who isn't ready can be saved without showing on the site. Default new items to Draft. When the site reads from Directus, it shows only Published items. Artists can publish their own profile changes (no owner approval needed for new photos and edits); revisit if the owners want approval later.
+- [x] Add a status field (Draft / Published) to artists, events and pages, so an unannounced event or a new artist who isn't ready can be saved without showing on the site. Default new items to Draft. When the site reads from Directus, it shows only Published items. Artists can publish their own profile changes (no owner approval needed for new photos and edits); revisit if the owners want approval later.
 
 ## 11. Shares for owners
 
-- [ ] Let owners create share links (view-only links for people without a login), for example so a guest artist can check a draft event before it's published. Artists still can't create them.
+- [x] Let owners create share links (view-only links for people without a login), for example so a guest artist can check a draft event before it's published. Artists still can't create them.
 
 ## 12. Wire the local site to Directus (do last)
 
