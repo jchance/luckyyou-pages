@@ -159,6 +159,9 @@ async function brandFile(title, filename, type, contents) {
 // it. The sign's gold (#c9a44c) is too light for white text, so this is a darker antique gold:
 // white text on it is 4.8:1, and it stands out 3.9:1 against Directus's dark background.
 const ACCENT = '#8c6d2c';
+// Buttons only: the sign's gold, with Directus's dark button text on it (8:1)
+const BUTTON = '#c9a44c';
+const BUTTON_HOVER = '#d8b766';
 // The clover from the site, in the sign's bone white, on the gold logo tile
 const clover = (await readFile(join(ROOT, 'public/images/site/clover.svg'), 'utf8')).replaceAll('currentColor', '#ece2cc');
 const logo = await brandFile('Lucky You clover, light (admin logo)', 'lucky-you-clover-light.svg', 'image/svg+xml', clover);
@@ -175,5 +178,14 @@ await api('PATCH', '/settings', {
   public_background: background,
   public_note: 'Sign in to update your profile, events and the shop\'s pages.',
   default_appearance: 'dark',
+  // Primary buttons (Save, "Add days") in the antique gold looked disabled at a glance, so
+  // buttons alone use the sign's brighter gold. Directus colors a button with the accent only
+  // when the button has no color of its own, so secondary, danger, success and disabled
+  // buttons are unchanged, and so is the accent everywhere else.
+  custom_css: `/* Lucky You: brighter primary buttons (set by directus/admin-settings.mjs) */
+.v-button .button, .v-button .split-menu-button {
+  --theme--primary: ${BUTTON};
+  --theme--primary-accent: ${BUTTON_HOVER};
+}`,
 });
 console.log('branding set');
