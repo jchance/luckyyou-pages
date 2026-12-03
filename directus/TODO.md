@@ -115,6 +115,10 @@ Goal: save in Directus, see it on http://localhost:4321 in a second or two. Loca
 - [x] Go through the main tasks at phone size (artist edits bio, uploads and reorders gallery photos, publishes; owner creates an event, makes a sign-in link) and fix what's awkward: an add-to-home-screen icon, hiding fields artists never use, anything else that turns up.
   - Fixed: both side menus covered the form on a phone's first visit; event table cut off; page address and login fields cluttered an artist's own profile; no home screen icon.
 
+## 21. Brighter primary buttons
+
+- [ ] Primary buttons (Save, "Add days" and the like) in the antique gold read as disabled at a glance. Make just the primary buttons brighter, likely the sign's gold (#c9a44c) with dark text, through Directus's custom CSS setting in admin-settings.mjs. Keep the accent everywhere else (sidebar, chips, highlights) as it is, and keep disabled buttons visibly dimmer.
+
 ## Not on the list, fixed along the way
 
 - Pages no longer have a Draft/Published status. A draft page would have broken the site, since the menu and links always point to it. Page edits go live when saved; drafts are for artists and events.
