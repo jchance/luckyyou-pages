@@ -692,4 +692,7 @@ await api('POST', '/fields/directus_users', {
 });
 
 // ---------- admin panel settings (checks, previews, list views, branding) ----------
+// ---------- the shop page's second photo list, Shop life ----------
+await import('./add-shop-life.mjs');
+
 await import('./admin-settings.mjs');

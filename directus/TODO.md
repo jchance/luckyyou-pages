@@ -135,6 +135,12 @@ Goal: save in Directus, see it on http://localhost:4321 in a second or two. Loca
 - [x] A Directus hook starts a Cloudflare build two minutes after the last change, so five quick edits start one build.
   - New luckyyou-rebuild extension. Edits to draft artists and events don't start a build; publishing, unpublishing and deleting do. Tested locally case by case, and on the server: a page save started a Cloudflare build two minutes later.
 
+## 25. Shop page: Inside the shop and Shop life
+
+- [x] Split the shop page's photos into two sections, with the 13 photos the first scrape missed from the old site's shop page (they only load as you scroll).
+  - New "Shop life photos" field on the shop page (add-shop-life.mjs; setup.mjs runs it too). Inside the shop: the shop front, an artist at her station and the night sign. Shop life: the 13 old-site photos (conventions, guest spots, the crew), then the event posters, career fair, flash sheet and tattoo close-ups. Applied to the local and server Directus; the server's database was backed up first.
+  - Only about 3 photos show the shop itself. The owners could add photos of the front room, stations, flash wall and lobby. The tattoo close-ups may fit better on the artists' pages.
+
 ## Not on the list, fixed along the way
 
 - Pages no longer have a Draft/Published status. A draft page would have broken the site, since the menu and links always point to it. Page edits go live when saved; drafts are for artists and events.

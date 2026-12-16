@@ -78,6 +78,10 @@ The `luckyyou-rebuild` extension calls the Workers Builds deploy hook (`DEPLOY_H
 
 A second hook, `nightly-rebuild`, is called by `.github/workflows/nightly-rebuild.yml` at 05:15 UTC so ended events move to Past events.
 
+## Shop page photos
+
+The shop page has two photo lists: the usual `gallery` ("Inside the shop") and `life_gallery` ("Shop life", in the `pages_life_files` table). `directus/add-shop-life.mjs` adds the second list to a Directus that doesn't have it yet, and is safe to run again.
+
 ## Backups
 
 - **Hetzner's server backups** copy the whole disk once a day and keep 7. Restoring one rolls back the whole server, Ping Stack Social included. To get back only Lucky You's data, create a new server from the backup, copy `/opt/directus-luckyyou` over, then delete the new server.

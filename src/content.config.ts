@@ -52,6 +52,8 @@ const pages = defineCollection({
     award: optional(z.string()),
     image: optional(image),
     gallery: list(image),
+    /** Shop page only: conventions, guest spots, events and the crew (Directus) */
+    life_gallery: list(image),
     tabs: list(
       z.object({
         title: z.string(),

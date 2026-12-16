@@ -5,6 +5,8 @@ import Base from '../layouts/Base.astro';
 import Gallery from '../components/Gallery.astro';
 
 const page = (await getEntry('pages', 'shop'))!.data;
+// With Shop life photos, the page shows two sections; without them, one gallery as before
+const life = page.life_gallery;
 ---
 
 <Base title={page.title} description={page.description}>
@@ -15,9 +17,27 @@ const page = (await getEntry('pages', 'shop'))!.data;
     </div>
     {page.image && <Img src={page.image} alt="The lit Lucky You Tattoo Emporium sign over the shop door" sizes="(min-width: 800px) 50vw, 100vw" />}
   </section>
-  <section class="wrap photos" aria-label="Photos of the shop">
-    <Gallery images={page.gallery} label="The shop" alt="Photo of the shop" />
-  </section>
+  {
+    life.length > 0 ? (
+      <>
+        {page.gallery.length > 0 && (
+          <section class="wrap photos" aria-labelledby="inside-title">
+            <h2 id="inside-title">Inside the shop</h2>
+            <Gallery images={page.gallery} label="Inside the shop" alt="Photo inside the shop" />
+          </section>
+        )}
+        <section class="wrap photos" aria-labelledby="life-title">
+          <h2 id="life-title">Shop life</h2>
+          <p class="lede">Conventions, guest spots, events and the crew.</p>
+          <Gallery images={life} label="Shop life" alt="Shop life photo" />
+        </section>
+      </>
+    ) : (
+      <section class="wrap photos" aria-label="Photos of the shop">
+        <Gallery images={page.gallery} label="The shop" alt="Photo of the shop" />
+      </section>
+    )
+  }
 </Base>
 
 <style>
@@ -45,6 +65,14 @@ const page = (await getEntry('pages', 'shop'))!.data;
   }
   .photos {
     padding-bottom: 3rem;
+  }
+  .photos h2 {
+    font-size: var(--step-3);
+    margin: 0 0 1rem;
+  }
+  .lede {
+    margin: -0.5rem 0 1.25rem;
+    color: var(--bone-dim);
   }
   @media (min-width: 800px) {
     .head {

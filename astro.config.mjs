@@ -23,7 +23,7 @@ const directusRefresh = {
       });
       if (env.CONTENT_SOURCE !== 'directus' || !refreshContent) return;
       const base = (env.DIRECTUS_URL || 'http://localhost:8055').replace(/\/$/, '');
-      const watched = 'artists,artists_files,events,pages,pages_files,shop_info,directus_files';
+      const watched = 'artists,artists_files,events,pages,pages_files,pages_life_files,shop_info,directus_files';
       const url = `${base}/activity?fields=id&sort=-id&limit=1&filter[collection][_in]=${watched}`;
       /** @type {number | undefined} */
       let last;

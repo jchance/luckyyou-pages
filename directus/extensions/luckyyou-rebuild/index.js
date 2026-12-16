@@ -9,7 +9,7 @@
 //
 // Without DEPLOY_HOOK_URL (the local prototype) this does nothing.
 
-const SITE_COLLECTIONS = new Set(['artists', 'artists_files', 'events', 'pages', 'pages_files', 'shop_info']);
+const SITE_COLLECTIONS = new Set(['artists', 'artists_files', 'events', 'pages', 'pages_files', 'pages_life_files', 'shop_info']);
 const WITH_DRAFTS = new Set(['artists', 'events']);
 
 export default ({ action }, { env, database, logger }) => {

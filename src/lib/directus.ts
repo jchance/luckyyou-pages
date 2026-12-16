@@ -94,7 +94,8 @@ const gallery = (rows: Gallery) =>
 
 const FILE_FIELDS = ['id', 'filename_download', 'type', 'uploaded_on', 'modified_on'];
 const FILE = (f: string) => FILE_FIELDS.map((k) => `${f}.${k}`);
-const GALLERY = ['gallery.sort', ...FILE_FIELDS.map((k) => `gallery.directus_files_id.${k}`)];
+const galleryFields = (field: string) => [`${field}.sort`, ...FILE_FIELDS.map((k) => `${field}.directus_files_id.${k}`)];
+const GALLERY = galleryFields('gallery');
 const query = (fields: string[], extra = '') => `?fields=${fields.join(',')}&limit=-1${extra}`;
 // A real build only gets Published artists and events. The dev server gets drafts too, marked
 // as drafts, so they can be previewed at their own address (they stay out of lists and menus).
@@ -127,11 +128,11 @@ const loaders: Record<string, () => Promise<Entry[]>> = {
 
   async pages() {
     // Pages have no Draft status: the menu and links always need them, so edits go live on save
-    const rows = await get<Record<string, any>[]>(`/items/pages${query(['*', ...FILE('image'), ...GALLERY])}`);
-    return rows.map(({ slug, body, image, gallery: g, ...p }) => ({
+    const rows = await get<Record<string, any>[]>(`/items/pages${query(['*', ...FILE('image'), ...GALLERY, ...galleryFields('life_gallery')])}`);
+    return rows.map(({ slug, body, image, gallery: g, life_gallery: life, ...p }) => ({
       id: slug,
       body,
-      data: { ...p, image: asset(image), gallery: gallery(g) },
+      data: { ...p, image: asset(image), gallery: gallery(g), life_gallery: gallery(life) },
     }));
   },
 
