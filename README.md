@@ -1,10 +1,10 @@
 # luckyyou-pages
 
-A test rebuild of the Lucky You Tattoo Emporium site with [Astro](https://astro.build) and [Pages CMS](https://pagescms.org), deployed to GitHub Pages.
+The Lucky You Tattoo Emporium site, built with [Astro](https://astro.build) and edited with [Pages CMS](https://pagescms.org). It runs on Cloudflare Workers.
 
-- Live site: https://jchance.github.io/luckyyou-pages/
+- Preview: https://luckyyou-site.lucky-you-tattoo.workers.dev (the shop's domain, luckyyoutattooemporium.com, still points at the old Wix site)
 - Content lives in `src/content/` and images in `public/images/`. Pages CMS (`.pages.yml`) can edit only those folders.
-- Every push to `main` builds and deploys with `.github/workflows/deploy.yml`.
+- Every push to `main` builds and deploys through Cloudflare Workers Builds, using `wrangler.jsonc`.
 
 ## Local development
 
@@ -16,4 +16,4 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:4321/luckyyou-pages/.
+Then open http://localhost:4321/.

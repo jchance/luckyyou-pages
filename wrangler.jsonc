@@ -1,8 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   // The static Astro site, served by Cloudflare Workers static assets.
-  // Build with SITE_URL set (see astro.config.mjs) and CF_BEACON_TOKEN (Web Analytics,
-  // the token for the hostname being served), then `npx wrangler deploy`.
+  // Workers Builds runs `npm run build` and `npx wrangler deploy` on every push to main.
+  // Set CF_BEACON_TOKEN (Web Analytics, the token for the hostname being served) at build time.
   "name": "luckyyou-site",
   "compatibility_date": "2026-12-16",
   "assets": {
