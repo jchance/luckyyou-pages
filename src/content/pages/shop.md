@@ -5,6 +5,7 @@ heading: The Shop
 intro: Lucky You Tattoo Emporium is an award-winning studio located in Downtown Griffin, GA
 image: /images/site/shop-sign.jpg
 gallery:
+  - /images/site/home-hero.jpg
   - /images/shop/shop-01.jpg
   - /images/shop/shop-02.jpg
   - /images/shop/shop-03.jpg
