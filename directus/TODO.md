@@ -141,6 +141,11 @@ Goal: save in Directus, see it on http://localhost:4321 in a second or two. Loca
   - New "Shop life photos" field on the shop page (add-shop-life.mjs; setup.mjs runs it too). Inside the shop: the shop front, an artist at her station and the night sign. Shop life: the 13 old-site photos (conventions, guest spots, the crew), then the event posters, career fair, flash sheet and tattoo close-ups. Applied to the local and server Directus; the server's database was backed up first.
   - Only about 3 photos show the shop itself. The owners could add photos of the front room, stations, flash wall and lobby. The tattoo close-ups may fit better on the artists' pages.
 
+## 26. Find out who did the tattoo close-ups in Shop life
+
+- [ ] Ask the owners whose work the six close-ups are: shop-02 (flash sheet), shop-05 (panther on a knee), shop-08 (bugs and flowers on a leg), shop-09 (back piece), shop-10 (arm being tattooed) and shop-11 (portrait on a wrist). Move each to that artist's gallery in Directus.
+  - The file names come from the old site's random Wix IDs, and none of the six is in an artist's gallery on the site.
+
 ## Not on the list, fixed along the way
 
 - Pages no longer have a Draft/Published status. A draft page would have broken the site, since the menu and links always point to it. Page edits go live when saved; drafts are for artists and events.
