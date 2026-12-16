@@ -6,6 +6,6 @@ intro: Specializing in Traditional, Neotraditional, Illustrative, Coverup and Bl
 award: Voted Griffin, GA's Best Tattoo Parlor 2025
 gallery:
   - /images/site/home-1.jpg
-  - /images/site/home-3.jpg
+  - /images/site/home-hero.jpg
   - /images/site/shop-sign.jpg
 ---
