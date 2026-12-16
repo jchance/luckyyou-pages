@@ -120,6 +120,10 @@ Goal: save in Directus, see it on http://localhost:4321 in a second or two. Loca
 - [x] Primary buttons (Save, "Add days" and the like) in the antique gold read as disabled at a glance. Make just the primary buttons brighter, likely the sign's gold (#c9a44c) with dark text, through Directus's custom CSS setting in admin-settings.mjs. Keep the accent everywhere else (sidebar, chips, highlights) as it is, and keep disabled buttons visibly dimmer.
   - Done as planned: #c9a44c with Directus's dark button text (8:1), a lighter gold on hover. Secondary, danger and disabled buttons keep their own colors, and the sign-in button changed too.
 
+## 22. Update the deploy plan for a Cloudflare Tunnel
+
+- [ ] Rewrite directus/DEPLOY-PLAN.md around a Cloudflare Tunnel in place of Caddy: Directus and a `cloudflared` container in their own compose project in /opt/directus-luckyyou on the Ping Stack Social box, no published ports, and no changes to Ping Stack Social (its Caddy, compose file, repo or deploys). Keep the memory cap, log rotation and nightly SQLite backup. Note the site on Cloudflare (Workers static assets, Web Analytics) and that the Cloudflare bill stays at $0 unless R2 or a domain transfer is added.
+
 ## Not on the list, fixed along the way
 
 - Pages no longer have a Draft/Published status. A draft page would have broken the site, since the menu and links always point to it. Page edits go live when saved; drafts are for artists and events.
