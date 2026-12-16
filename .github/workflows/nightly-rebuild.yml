@@ -1,0 +1,20 @@
+name: Nightly rebuild
+
+# Rebuild the site every night so events that have ended move to "Past events".
+# Calls the Cloudflare Workers Builds deploy hook, which builds and deploys main.
+# 05:15 UTC is 12:15 am Eastern in winter, 1:15 am in summer.
+on:
+  schedule:
+    - cron: '15 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start a Cloudflare build
+        env:
+          HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}
+        run: curl --fail-with-body -sS -X POST "$HOOK"

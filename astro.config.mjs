@@ -15,11 +15,10 @@ const directusRefresh = {
     'astro:server:setup': ({ server, refreshContent, logger }) => {
       // Directus's preview pane links pages by name; home lives at the site root
       server.middlewares.use((req, res, next) => {
-        // (Vite may already have stripped the /luckyyou-pages base from the address)
-        const m = req.url?.match(/^(?:\/luckyyou-pages)?\/_preview\/pages\/([a-z0-9-]+)/);
+        const m = req.url?.match(/^\/_preview\/pages\/([a-z0-9-]+)/);
         if (!m) return next();
         res.statusCode = 302;
-        res.setHeader('Location', m[1] === 'home' ? '/luckyyou-pages/' : `/luckyyou-pages/${m[1]}/`);
+        res.setHeader('Location', m[1] === 'home' ? '/' : `/${m[1]}/`);
         res.end();
       });
       if (env.CONTENT_SOURCE !== 'directus' || !refreshContent) return;
@@ -51,10 +50,8 @@ const directusRefresh = {
   },
 };
 
-// Served from GitHub Pages at https://jchance.github.io/luckyyou-pages/.
-// If this moves to its own domain, set `site` to that domain and remove `base`.
+// Served by Cloudflare Workers (see wrangler.jsonc) from the domain root.
 export default defineConfig({
-  site: 'https://jchance.github.io',
-  base: '/luckyyou-pages',
+  site: 'https://luckyyoutattooemporium.com',
   integrations: [directusRefresh],
 });

@@ -28,6 +28,9 @@ const ogAlt = shareImage?.alt ?? `${site.name} logo: a gold four-leaf clover out
 const path = Astro.url.pathname.replace(/\/$/, '');
 const current = (href: string) => (path === url(href).replace(/\/$/, '') ? 'page' : undefined);
 const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/, ''));
+// Cloudflare Web Analytics, only in builds that set CF_BEACON_TOKEN (the Cloudflare one).
+// Each token belongs to one hostname, so the workers.dev copy and the shop's domain differ.
+const beaconToken = process.env.CF_BEACON_TOKEN;
 ---
 
 <!doctype html>
@@ -127,6 +130,14 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
       sync();
       wide.addEventListener('change', sync);
     </script>
+    {beaconToken && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: beaconToken })}
+      ></script>
+    )}
   </body>
 </html>
 

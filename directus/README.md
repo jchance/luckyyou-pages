@@ -5,7 +5,7 @@ deployed; the live site still uses Pages CMS and the files in `src/content`.
 
 - Admin panel: http://localhost:8055/admin
 - Logins and passwords: `directus/.env` (gitignored)
-- Site reading from Directus: http://localhost:4321/luckyyou-pages/
+- Site reading from Directus: http://localhost:4321/
 
 ## Roles
 

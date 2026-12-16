@@ -9,7 +9,7 @@ import { join } from 'node:path';
 const ROOT = new URL('..', import.meta.url).pathname;
 const API = process.env.DIRECTUS_API ?? 'http://localhost:8055';
 // The local site, for the preview pane next to the form
-const SITE = process.env.SITE_URL ?? 'http://localhost:4321/luckyyou-pages';
+const SITE = process.env.SITE_URL ?? 'http://localhost:4321';
 
 const env = Object.fromEntries(
   (await readFile(process.env.DIRECTUS_ENV_FILE ?? join(ROOT, 'directus/.env'), 'utf8'))
