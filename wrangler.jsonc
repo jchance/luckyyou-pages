@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // The static Astro site, served by Cloudflare Workers static assets.
+  // Build with SITE_URL set (see astro.config.mjs), then `npx wrangler deploy`.
+  "name": "luckyyou-site",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
