@@ -122,7 +122,8 @@ Goal: save in Directus, see it on http://localhost:4321 in a second or two. Loca
 
 ## 22. Update the deploy plan for a Cloudflare Tunnel
 
-- [ ] Rewrite directus/DEPLOY-PLAN.md around a Cloudflare Tunnel in place of Caddy: Directus and a `cloudflared` container in their own compose project in /opt/directus-luckyyou on the Ping Stack Social box, no published ports, and no changes to Ping Stack Social (its Caddy, compose file, repo or deploys). Keep the memory cap, log rotation and nightly SQLite backup. Note the site on Cloudflare (Workers static assets, Web Analytics) and that the Cloudflare bill stays at $0 unless R2 or a domain transfer is added.
+- [x] Rewrite directus/DEPLOY-PLAN.md around a Cloudflare Tunnel in place of Caddy: Directus and a `cloudflared` container in their own compose project in /opt/directus-luckyyou on the Ping Stack Social box, no published ports, and no changes to Ping Stack Social (its Caddy, compose file, repo or deploys). Keep the memory cap, log rotation and nightly SQLite backup. Note the site on Cloudflare (Workers static assets, Web Analytics) and that the Cloudflare bill stays at $0 unless R2 or a domain transfer is added.
+  - Done, and built: Directus and the tunnel run on the server, loaded with the live content. DEPLOY-PLAN.md now records the setup and what's left before cutover.
 
 ## Not on the list, fixed along the way
 

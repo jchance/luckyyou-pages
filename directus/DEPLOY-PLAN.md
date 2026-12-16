@@ -1,99 +1,101 @@
-# Plan: Directus on the Ping Stack Social server
+# Directus on the Ping Stack Social server
 
-A plan only. Nothing here has been built or changed on the server.
+Lucky You's Directus runs on the Hetzner server that already runs Ping Stack Social. It's reached through a Cloudflare Tunnel at `cms.luckyyoutattooemporium.com`. The Astro site is on Cloudflare Workers.
 
-The Astro site builds on Cloudflare from GitHub. Directus runs on the Hetzner server that already runs Ping Stack Social, at its own address (`cms.<shop domain>`, to be picked).
+Set up December 16, 2026. Ping Stack Social's Caddy, compose file, repo and deploys weren't changed.
 
-## What's on the server now
+## How it fits together
 
-Checked read-only on November 29, 2026.
+- **The site:** Cloudflare Workers static assets, Worker `luckyyou-site`. The preview copy is at https://luckyyou-site.lucky-you-tattoo.workers.dev. It builds with `SITE_URL=https://luckyyoutattooemporium.com` (see `astro.config.mjs`). Without `SITE_URL`, the build is still the GitHub Pages one.
+- **Directus:** `/opt/directus-luckyyou` on the server, its own compose project (`directus-luckyyou`) with two containers.
+  - `directus`: `directus/directus:12.6.1`, SQLite, 768 MB memory cap. Its only published port is `127.0.0.1:8056`, on the server's loopback, for SSH port forwards.
+  - `cloudflared`: `cloudflare/cloudflared:2026.12.1`, 128 MB cap. It makes outbound connections to Cloudflare and needs no open ports.
+- **The tunnel:** `luckyyou-directus`, managed in Cloudflare (its routes live there, not in a file on the server). It sends `cms.luckyyoutattooemporium.com` to `http://directus:8055` and answers 404 for any other name. A proxied CNAME, `cms`, points at it.
+- **Logs:** 10 MB × 3 per container, the same as Ping Stack Social.
 
-- **Server:** Hetzner cloud server `pingstack-social`, 95.216.160.248, Helsinki (hel1-dc2). 2 vCPUs (Intel Skylake), 3.7 GB of memory, 2 GB swap file, 38 GB disk.
-- **System:** Ubuntu 24.04.4, Docker 29.10, Compose 5.8. Unattended upgrades are on. The firewall (ufw) allows only 22, 80 and 443.
-- **Running:** two containers from `/opt/pingstack-social`, owned by the `deploy` user.
-  - `pingstack-social-app-1` (social.atomicvan.com) uses about 580 MB.
-  - `pingstack-social-caddy-1` uses about 15 MB. It owns ports 80 and 443 and gets the HTTPS certificate.
-- **Headroom:** about 0.74 GB in use on average over the day (sysstat), 2.6 GB available. Load average is 0.00. Disk is 28% full.
-- **Data:** the app's volume is 57 MB. Pre-deploy backups in `/opt/pingstack-social/backups` take 128 MB. Old images take 3 GB that `docker image prune` could free.
-- **Backups:** Hetzner's paid server backups. The restic off-site backup in Ping Stack Social's deployment folder was never set up (no `backup.env`, no timer).
+The `cms` address starts working once the domain's nameservers move from Wix to Cloudflare. That switch doesn't touch the Wix site, since `@` and `www` still point at Wix until cutover.
 
-Directus idles at 300–500 MB, so Lucky You fits with room for two or three more sites like it. Past that, rescaling the server to 8 GB in the Hetzner console takes a reboot of a minute or two, which also restarts Ping Stack Social.
+## What's on the server
 
-## The one change Ping Stack Social needs
+Checked December 16, 2026: 2 vCPUs, 3.7 GB of memory, 2 GB swap, 38 GB disk (28% full), Ubuntu 24.04.4, Docker 29.10. Ping Stack Social's app uses about 690 MB and Directus about 190 MB at rest. There's room for two or three more sites like this one. Past that, resizing the server to 8 GB takes a reboot of a minute or two, which restarts Ping Stack Social too.
 
-Caddy belongs to Ping Stack Social's compose project, and its deploy workflow copies its own `Caddyfile` to the server on every deploy. A Lucky You block added by hand on the server would be wiped by the next Ping Stack Social deploy.
+```
+/opt/directus-luckyyou/
+  compose.yaml     copy of directus/compose.production.yaml
+  .env             KEY, SECRET, admin login, LICENSE_KEY, TUNNEL_TOKEN (mode 600)
+  database/        data.db
+  uploads/         photos
+  extensions/      copy of directus/extensions
+  backups/         nightly and pre-deploy copies of data.db
+  backup-db.sh     the nightly copy
+```
 
-So Ping Stack Social's repo gets one small change, reviewed and deployed the usual way:
+Everything belongs to `deploy` (uid 1000, the same uid Directus runs as), so the files stay readable without sudo.
 
-1. `Caddyfile` ends with `import /etc/caddy/sites/*.caddy`.
-2. `compose.production.yaml` mounts `/opt/caddy-sites` read-only at `/etc/caddy/sites`, and puts Caddy on a second Docker network, `edge`, marked external.
-3. `bootstrap.sh` creates `/opt/caddy-sites` and the `edge` network, so a rebuilt server still works.
-
-After that, each Directus is its own compose project. It joins `edge` and drops one small file into `/opt/caddy-sites`. Deploying or breaking a Directus never touches Ping Stack Social's files.
-
-The risk: Caddy refuses to start if an imported file has a mistake, and that would take Ping Stack Social's HTTPS down too. The Directus deploy script guards against it by running `caddy validate` before `caddy reload`. A reload with a bad file keeps the old config running.
-
-## Lucky You's Directus on the server
-
-Folder `/opt/directus-luckyyou`, owned by `deploy`:
-
-- `compose.yaml`: `directus/directus:12.6.1` pinned, the same version tested here. No ports published. It joins the `edge` network. Memory limit 768 MB, so a runaway Directus can't starve Ping Stack Social. Log rotation matches Ping Stack Social's (10 MB × 3).
-- `database/`, `uploads/`, `extensions/`: bind mounts. The image runs as uid 1000, which is `deploy`, so the files stay readable without sudo.
-- `.env` (mode 600): new `KEY`, `SECRET`, admin login, `LICENSE_KEY`, `WEBSITE_TOKEN`.
-- `/opt/caddy-sites/luckyyou.caddy`: `cms.<shop domain> { reverse_proxy directus-luckyyou:8055 }`, a 50 MB upload limit, and the same security headers as Ping Stack Social.
-
-Settings that change from the local copy:
+## Settings that differ from the local copy
 
 | Setting | Local | Server |
 | --- | --- | --- |
-| `PUBLIC_URL` | `http://localhost:8055` | `https://cms.<shop domain>` |
-| Preview pane `FRAME_SRC` | `http://localhost:4321` | the live site's address |
+| `PUBLIC_URL` | `http://localhost:8055` | `https://cms.luckyyoutattooemporium.com` |
+| Preview pane `FRAME_SRC` | `http://localhost:4321` | the shop's domain and the workers.dev copy |
 | `RATE_LIMITER_ENABLED` | off | on |
 | `AUTH_LOGIN_ATTEMPTS` | 25 (default) | 10 |
 | `FILES_MAX_UPLOAD_SIZE` | none | `50mb` |
-| `SITE_URL` in `admin-settings.mjs` | local site | live site |
+| Preview links (`SITE_URL` in `admin-settings.mjs`) | local site | the workers.dev copy, for now |
 
-Sign-in links build from `PUBLIC_URL`, so they work as they are. No email server is needed, since owners text sign-in links.
+Visitors' addresses reach Directus in the tunnel's `X-Forwarded-For` header, which Directus trusts by default, so the rate limit counts each visitor separately. The container's health check uses `/server/ping`, because `/server/health` needs an admin login in 12.6.
 
-## Changes in this repo
+## Deploying
 
-1. **`directus/deploy.sh`:** runs from the laptop over SSH as `deploy`. It copies `compose.production.yaml`, the Caddy file and `extensions/` with rsync, backs up the database, pulls the pinned image, starts it, waits for `/server/health`, then validates and reloads Caddy.
-2. **Images download at build time.** Today the site points straight at Directus for every photo, so every visitor would hit the Hetzner server, and the site would lose its photos whenever the server is down. The loader saves each image into the build, so Cloudflare serves everything and Directus is only needed while building.
-3. **Drop the GitHub Pages base path.** Set `site` to the shop's domain and remove `base` from `astro.config.mjs`, plus the `/luckyyou-pages` bits in the dev server's preview redirect.
-4. **Rebuild on save.** A small Directus hook calls Cloudflare's deploy hook when published content changes. It waits two minutes after the last save, so an owner editing five things starts one build, not five.
-5. **Preview pane on the server.** The Cloudflare site only has published content, so the eye icon shows the live page and drafts show "not found". Draft preview stays a local-only feature for now. A preview route on Cloudflare that reads drafts from Directus could come later.
+From the repo root:
 
-## Moving the content over
+```bash
+bash directus/deploy.sh
+```
 
-The live site's Markdown in `src/content` is the source of truth, not the local Directus, which holds test edits and the `@example.com` logins.
+It copies the compose file, extensions and backup script to the server, copies the database, pulls the pinned images, restarts, and waits for Directus to report healthy. On the first run it also copies `directus/.env.production` to the server's `.env`. That file isn't committed. It holds the admin login and the tunnel token, so keep it in the password manager too.
 
-1. Stop editing in Pages CMS.
-2. Run `setup.mjs` against the server. It imports the current Markdown and images, makes the roles, and runs `admin-settings.mjs`. It needs a small change first: a production env file with real owner and artist logins, or none, so it doesn't create the test logins.
-3. Text each owner a sign-in link. Owners add the artists and send theirs.
-4. Point Cloudflare's build at Directus (`CONTENT_SOURCE=directus`, `DIRECTUS_URL`, `DIRECTUS_TOKEN` as build variables) and check a build.
-5. Retire Pages CMS.
+To open the admin panel or run a script against the server before the `cms` address works:
+
+```bash
+ssh -N -L 8057:127.0.0.1:8056 deploy@95.216.160.248
+```
+
+Then use http://localhost:8057. `setup.mjs` and `admin-settings.mjs` take `DIRECTUS_API=http://localhost:8057` and `DIRECTUS_ENV_FILE=directus/.env.production`.
+
+## Content and logins
+
+`setup.mjs` loaded the schema, roles, settings and the content from `src/content` on December 16, 2026: five artists, three events, five pages, the shop info and 275 photos. It matches the live site.
+
+The admin login and the site's read-only login work. The five artist and owner logins exist with no email or password, so nobody can sign in with them yet. To give an owner access, the admin adds their email and texts them a sign-in link.
 
 ## Backups
 
-Hetzner's server backups copy the whole disk once a day and keep the last 7, so Directus is covered with no extra setup. Two things to know:
+- **Hetzner's server backups** copy the whole disk once a day and keep 7. Restoring one rolls back the whole server, Ping Stack Social included. To get back only Lucky You's data, create a new server from the backup, copy `/opt/directus-luckyyou` over, then delete the new server.
+- **A clean database copy every night** at 03:20 server time, from the `deploy` user's crontab, keeping 7. Hetzner's backup catches a running SQLite file, which can come back damaged, so this copy is the one to restore from.
+- **Before every deploy**, `deploy.sh` copies the database and keeps the last 5.
 
-- They copy a running server. A SQLite file caught mid-write can come back damaged. A nightly cron job runs `sqlite3 data.db ".backup backups/data-<date>.db"` and keeps 7, so each Hetzner backup always holds a clean copy.
-- Restoring a Hetzner backup rolls back the whole server, Ping Stack Social included. To get back only Lucky You's data, create a new server from the backup, copy `/opt/directus-luckyyou` over, and delete the new server.
+## Cost
 
-`deploy.sh` also copies the database before each deploy, as Ping Stack Social's does.
+Cloudflare stays at $0. Workers static assets, Web Analytics, DNS and the tunnel are all on the free plan. R2 storage (it needs a card on file) or moving the domain registration from Wix to Cloudflare would start a Cloudflare bill. The server is already paid for through Ping Stack Social.
 
 ## Upgrading Directus
 
-1. Change the version in `docker-compose.yml` locally and run `bash directus/test-on-copy.sh`. The sign-in link extension copies how Directus builds reset links, and the login page trimming depends on Directus's page layout, so both get checked here.
-2. Change the version in `compose.production.yaml` and run `directus/deploy.sh`.
+1. Change the version in `docker-compose.yml` and run `bash directus/test-on-copy.sh`. It checks the sign-in link extension and the trimmed login page, which both depend on how Directus works inside.
+2. Change the version in `compose.production.yaml` and run `bash directus/deploy.sh`.
 
-## Open decisions
+## Still to do
 
-1. **The CMS address.** It needs an A record at 95.216.160.248 on the shop's domain.
-2. **Who reviews the Ping Stack Social change.** It's a change to a production app's repo, so it goes through that repo's usual review and deploy.
-3. **Hetzner backups as the only off-site copy.** They live in the same Hetzner account as the server. That's fine for a small client site. The restic setup Ping Stack Social already has scripts for would cover Directus too, if you want a copy outside Hetzner.
+1. **Turn off DNSSEC at Wix, wait about a day, then move the nameservers** to `gloria.ns.cloudflare.com` and `jaziel.ns.cloudflare.com`. After that, check `cms.luckyyoutattooemporium.com`.
+2. **Connect GitHub to Workers Builds** in the Cloudflare dashboard, with `SITE_URL` as a build variable. The first deploy went up from a laptop.
+3. **Download images at build time.** Today the Directus version of the site links straight to Directus for every photo, so every visitor would hit the server, and the site would lose its photos whenever the server is down.
+4. **Rebuild on save.** A Directus hook calls the Workers Builds deploy hook two minutes after the last published change, so five edits start one build. The nightly rebuild that moves past events also needs a new home, since GitHub Actions runs it today.
+5. **Point the site's build at Directus** (`CONTENT_SOURCE=directus`, `DIRECTUS_URL`, `DIRECTUS_TOKEN`) and check a build.
+6. **Owner logins:** add the owners' emails and text them sign-in links. Owners add the artists.
+7. **Cutover:** point `@` and `www` at the Worker, set the preview links to the shop's domain, stop editing in Pages CMS, and retire it.
 
 ## Noticed while looking
 
 - The `deploy` user can run any command with sudo and no password. Ping Stack Social's deploy only needs Docker, which `deploy` already has through the `docker` group.
-- 3 GB of old Ping Stack Social images could be freed with `docker image prune -a` (keeping the running one).
+- 3 GB of old Ping Stack Social images could be freed with `docker image prune -a`, keeping the running one.
+- Hetzner's backups are the only copy outside the server, and they're in the same Hetzner account. The restic setup in Ping Stack Social's scripts would cover Directus too, for a copy outside Hetzner.
