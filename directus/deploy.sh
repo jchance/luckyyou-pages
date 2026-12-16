@@ -13,7 +13,7 @@ ssh "$HOST" "sudo install -d -o deploy -g deploy $DIR && mkdir -p $DIR/database 
 if ! ssh "$HOST" "test -f $DIR/.env"; then
   [ -f "$HERE/.env.production" ] || { echo "No .env on the server and no directus/.env.production here." >&2; exit 1; }
   # Only the settings the server needs (setup.mjs reads the rest locally)
-  grep -E '^(KEY|SECRET|ADMIN_EMAIL|ADMIN_PASSWORD|LICENSE_KEY|TUNNEL_TOKEN)=' "$HERE/.env.production" |
+  grep -E '^(KEY|SECRET|ADMIN_EMAIL|ADMIN_PASSWORD|LICENSE_KEY|TUNNEL_TOKEN|DEPLOY_HOOK_URL)=' "$HERE/.env.production" |
     ssh "$HOST" "umask 077 && cat > $DIR/.env"
   echo "Copied .env to the server."
 fi

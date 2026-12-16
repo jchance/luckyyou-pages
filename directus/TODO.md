@@ -125,6 +125,16 @@ Goal: save in Directus, see it on http://localhost:4321 in a second or two. Loca
 - [x] Rewrite directus/DEPLOY-PLAN.md around a Cloudflare Tunnel in place of Caddy: Directus and a `cloudflared` container in their own compose project in /opt/directus-luckyyou on the Ping Stack Social box, no published ports, and no changes to Ping Stack Social (its Caddy, compose file, repo or deploys). Keep the memory cap, log rotation and nightly SQLite backup. Note the site on Cloudflare (Workers static assets, Web Analytics) and that the Cloudflare bill stays at $0 unless R2 or a domain transfer is added.
   - Done, and built: Directus and the tunnel run on the server, loaded with the live content. DEPLOY-PLAN.md now records the setup and what's left before cutover.
 
+## 23. Download images at build time
+
+- [x] A real build saves every Directus image it uses into the site, so Cloudflare serves the photos and the site keeps them when the server is down.
+  - Saved to public/images/cms/<file id>/ and made into the usual smaller WebP copies. A build from the local Directus fetched 272 photos (59 MB), and a second build reused them. The dev server still links straight to Directus.
+
+## 24. Rebuild the site on save
+
+- [x] A Directus hook starts a Cloudflare build two minutes after the last change, so five quick edits start one build.
+  - New luckyyou-rebuild extension. Edits to draft artists and events don't start a build; publishing, unpublishing and deleting do. Tested locally case by case, and on the server: a page save started a Cloudflare build two minutes later.
+
 ## Not on the list, fixed along the way
 
 - Pages no longer have a Draft/Published status. A draft page would have broken the site, since the menu and links always point to it. Page edits go live when saved; drafts are for artists and events.

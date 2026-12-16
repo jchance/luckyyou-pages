@@ -6,7 +6,7 @@ Set up December 16, 2026. Ping Stack Social's Caddy, compose file, repo and depl
 
 ## How it fits together
 
-- **The site:** Cloudflare Workers static assets, Worker `luckyyou-site`. The preview copy is at https://luckyyou-site.lucky-you-tattoo.workers.dev. It builds with `SITE_URL=https://luckyyoutattooemporium.com` (see `astro.config.mjs`). Without `SITE_URL`, the build is still the GitHub Pages one.
+- **The site:** Cloudflare Workers static assets, Worker `luckyyou-site`. The preview copy is at https://luckyyou-site.lucky-you-tattoo.workers.dev. Workers Builds builds and deploys `main` on every push, with `CF_BEACON_TOKEN` set for Web Analytics. GitHub Pages is turned off.
 - **Directus:** `/opt/directus-luckyyou` on the server, its own compose project (`directus-luckyyou`) with two containers.
   - `directus`: `directus/directus:12.6.1`, SQLite, 768 MB memory cap. Its only published port is `127.0.0.1:8056`, on the server's loopback, for SSH port forwards.
   - `cloudflared`: `cloudflare/cloudflared:2026.12.1`, 128 MB cap. It makes outbound connections to Cloudflare and needs no open ports.
@@ -22,7 +22,7 @@ Checked December 16, 2026: 2 vCPUs, 3.7 GB of memory, 2 GB swap, 38 GB disk (28%
 ```
 /opt/directus-luckyyou/
   compose.yaml     copy of directus/compose.production.yaml
-  .env             KEY, SECRET, admin login, LICENSE_KEY, TUNNEL_TOKEN (mode 600)
+  .env             KEY, SECRET, admin login, LICENSE_KEY, TUNNEL_TOKEN, DEPLOY_HOOK_URL (mode 600)
   database/        data.db
   uploads/         photos
   extensions/      copy of directus/extensions
@@ -42,6 +42,7 @@ Everything belongs to `deploy` (uid 1000, the same uid Directus runs as), so the
 | `AUTH_LOGIN_ATTEMPTS` | 25 (default) | 10 |
 | `FILES_MAX_UPLOAD_SIZE` | none | `50mb` |
 | Preview links (`SITE_URL` in `admin-settings.mjs`) | local site | the workers.dev copy, for now |
+| `DEPLOY_HOOK_URL` | none (no rebuilds) | the `directus-save` deploy hook |
 
 Visitors' addresses reach Directus in the tunnel's `X-Forwarded-For` header, which Directus trusts by default, so the rate limit counts each visitor separately. The container's health check uses `/server/ping`, because `/server/health` needs an admin login in 12.6.
 
@@ -69,6 +70,14 @@ Then use http://localhost:8057. `setup.mjs` and `admin-settings.mjs` take `DIREC
 
 The admin login and the site's read-only login work. The five artist and owner logins exist with no email or password, so nobody can sign in with them yet. To give an owner access, the admin adds their email and texts them a sign-in link.
 
+## Images and rebuilds
+
+A real build saves every image it uses from Directus into `public/images/cms/<file id>/` (`src/lib/directus.ts`), and the site makes its usual smaller WebP copies from those. Cloudflare serves them all, so visitors never reach the server, and the site keeps its photos when the server is down. The dev server still links straight to Directus, so previews show new photos at once.
+
+The `luckyyou-rebuild` extension calls the Workers Builds deploy hook (`DEPLOY_HOOK_URL`) once nothing has changed for two minutes, so five quick edits start one build. Edits to a draft artist or event don't start a build. Publishing, unpublishing, deleting, page and shop info edits, and replacing a photo do. The "Website rebuild started" line in the Directus log shows each one, and the build shows in Cloudflare as started by the `directus-save` hook.
+
+A second hook, `nightly-rebuild`, is called by `.github/workflows/nightly-rebuild.yml` at 05:15 UTC so ended events move to Past events.
+
 ## Backups
 
 - **Hetzner's server backups** copy the whole disk once a day and keep 7. Restoring one rolls back the whole server, Ping Stack Social included. To get back only Lucky You's data, create a new server from the backup, copy `/opt/directus-luckyyou` over, then delete the new server.
@@ -87,12 +96,9 @@ Cloudflare stays at $0. Workers static assets, Web Analytics, DNS and the tunnel
 ## Still to do
 
 1. **Turn off DNSSEC at Wix, wait about a day, then move the nameservers** to `gloria.ns.cloudflare.com` and `jaziel.ns.cloudflare.com`. After that, check `cms.luckyyoutattooemporium.com`.
-2. **Connect GitHub to Workers Builds** in the Cloudflare dashboard, with `SITE_URL` as a build variable. The first deploy went up from a laptop.
-3. **Download images at build time.** Today the Directus version of the site links straight to Directus for every photo, so every visitor would hit the server, and the site would lose its photos whenever the server is down.
-4. **Rebuild on save.** A Directus hook calls the Workers Builds deploy hook two minutes after the last published change, so five edits start one build. The nightly rebuild that moves past events also needs a new home, since GitHub Actions runs it today.
-5. **Point the site's build at Directus** (`CONTENT_SOURCE=directus`, `DIRECTUS_URL`, `DIRECTUS_TOKEN`) and check a build.
-6. **Owner logins:** add the owners' emails and text them sign-in links. Owners add the artists.
-7. **Cutover:** point `@` and `www` at the Worker, set the preview links to the shop's domain, stop editing in Pages CMS, and retire it.
+2. **Point the site's build at Directus.** Merge this branch into `main`, then set `CONTENT_SOURCE=directus`, `DIRECTUS_URL=https://cms.luckyyoutattooemporium.com` and `DIRECTUS_TOKEN` (`WEBSITE_TOKEN` in `directus/.env.production`) as Workers Builds variables, and check a build. Saves in Directus already start builds, but until then those builds read the Markdown files.
+3. **Owner logins:** add the owners' emails and text them sign-in links. Owners add the artists.
+4. **Cutover:** point `@` and `www` at the Worker, set the preview links to the shop's domain, stop editing in Pages CMS, and retire it.
 
 ## Noticed while looking
 
