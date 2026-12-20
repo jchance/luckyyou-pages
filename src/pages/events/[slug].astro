@@ -54,6 +54,7 @@ const jsonLd = {
 ---
 
 <Base
+  draft={e.draft}
   title={e.title}
   description={description}
   shareImage={e.image ? { src: `/events/${event.id}/share.jpg`, alt: e.image_alt ?? `Flyer for ${e.title}` } : undefined}

@@ -1,0 +1,7 @@
+{
+  "name": "directus-extension-luckyyou-signin-link",
+  "description": "Makes a set-password link owners can text to an artist, instead of emailing it.",
+  "version": "1.0.0",
+  "type": "module",
+  "directus:extension": { "type": "endpoint", "path": "index.js", "source": "index.js", "host": "^12.0.0" }
+}

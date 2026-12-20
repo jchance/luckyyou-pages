@@ -1,4 +1,5 @@
 ---
+import { listed } from '../lib/content';
 import { getCollection, getEntry } from 'astro:content';
 import Clover from '../components/Clover.astro';
 import Contact from '../components/Contact.astro';
@@ -12,11 +13,13 @@ interface Props {
   contact?: boolean;
   /** A page-specific 1200x630 share image (absolute or site path) and its description. */
   shareImage?: { src: string; alt: string };
+  /** A draft shown only in the local Directus preview */
+  draft?: boolean;
 }
 
 const site = (await getEntry('settings', 'site'))!.data;
-const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
-const { title, description = site.description, contact = true, shareImage } = Astro.props;
+const artists = listed(await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
+const { title, description = site.description, contact = true, shareImage, draft = false } = Astro.props;
 
 const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
@@ -25,6 +28,9 @@ const ogAlt = shareImage?.alt ?? `${site.name} logo: a gold four-leaf clover out
 const path = Astro.url.pathname.replace(/\/$/, '');
 const current = (href: string) => (path === url(href).replace(/\/$/, '') ? 'page' : undefined);
 const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/, ''));
+// Cloudflare Web Analytics, only in builds that set CF_BEACON_TOKEN (the Cloudflare one).
+// Each token belongs to one hostname, so the workers.dev copy and the shop's domain differ.
+const beaconToken = process.env.CF_BEACON_TOKEN;
 ---
 
 <!doctype html>
@@ -99,6 +105,13 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
       </div>
     </header>
 
+    {
+      draft && (
+        <p class="draft-bar" role="status">
+          Draft preview. This isn't on the live site yet. Set it to Published in Directus to put it there.
+        </p>
+      )
+    }
     <main id="main">
       <slot />
     </main>
@@ -117,6 +130,14 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
       sync();
       wide.addEventListener('change', sync);
     </script>
+    {beaconToken && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: beaconToken })}
+      ></script>
+    )}
   </body>
 </html>
 
@@ -291,5 +312,14 @@ const inSection = (prefix: string) => path.startsWith(url(prefix).replace(/\/$/,
   }
   .site-footer p {
     margin: 0;
+  }
+  /* Only in the local Directus preview, on a draft's own page */
+  .draft-bar {
+    margin: 0;
+    padding: 0.7rem var(--gutter);
+    background: var(--red);
+    color: var(--bone);
+    font-weight: 700;
+    text-align: center;
   }
 </style>

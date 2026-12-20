@@ -1,10 +1,10 @@
 # luckyyou-pages
 
-A test rebuild of the Lucky You Tattoo Emporium site with [Astro](https://astro.build) and [Pages CMS](https://pagescms.org), deployed to GitHub Pages.
+The Lucky You Tattoo Emporium site, built with [Astro](https://astro.build). Its content is edited in [Directus](https://directus.io) at https://cms.luckyyoutattooemporium.com, and it runs on Cloudflare Workers.
 
-- Live site: https://jchance.github.io/luckyyou-pages/
-- Content lives in `src/content/` and images in `public/images/`. Pages CMS (`.pages.yml`) can edit only those folders.
-- Every push to `main` builds and deploys with `.github/workflows/deploy.yml`.
+- Live site: https://luckyyoutattooemporium.com
+- All content (text and photos) comes from Directus when the site builds. `directus/` has the Directus setup, its extensions and the server deploy plan.
+- Every push to `main` builds and deploys through Cloudflare Workers Builds, using `wrangler.jsonc`. A save in Directus starts a new build about two minutes later, and a nightly build runs at 05:15 UTC.
 
 ## Local development
 
@@ -16,4 +16,4 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:4321/luckyyou-pages/.
+The dev server reads from the local Directus in `directus/`, so start that first and copy `.env.example` to `.env` (see `directus/README.md`). Then open http://localhost:4321/.

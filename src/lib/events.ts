@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { listed } from './content';
 
 /** The shop's time zone. Event times in the CMS are local wall-clock times here. */
 export const TIME_ZONE = 'America/New_York';
@@ -90,7 +91,7 @@ export function formatTime(e: Event): string {
 
 /** All events, split into upcoming (soonest first) and past (most recent first), as of build time. */
 export async function getEvents(now = new Date()) {
-  const all = await getCollection('events');
+  const all = listed(await getCollection('events'));
   const upcoming = all.filter((e) => endsAt(e) >= now).sort((a, b) => +startsAt(a) - +startsAt(b));
   const past = all.filter((e) => endsAt(e) < now).sort((a, b) => +startsAt(b) - +startsAt(a));
   return { all, upcoming, past };

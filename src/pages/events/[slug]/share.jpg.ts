@@ -17,7 +17,11 @@ const H = 630;
 
 export const GET: APIRoute = async ({ props }) => {
   const event = (props as { event: CollectionEntry<'events'> }).event;
-  const flyer = await readFile(join(process.cwd(), 'public', event.data.image!));
+  const src = event.data.image!;
+  // The dev server links flyers straight to Directus; a real build saves them in public/
+  const flyer = /^https?:/.test(src)
+    ? Buffer.from(await (await fetch(src)).arrayBuffer())
+    : await readFile(join(process.cwd(), 'public', src));
 
   const background = await sharp(flyer)
     .resize(W, H, { fit: 'cover' })

@@ -1,21 +1,22 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { directusLoader } from './lib/directus';
 
-// Everything Pages CMS can edit lives in src/content/ (text) and public/images/ (media).
-// Keep these schemas in step with the fields in .pages.yml.
+// All content comes from Directus (src/lib/directus.ts, set up in directus/).
+// Keep these schemas in step with the Directus fields.
 
-// Pages CMS can save a cleared field as '' or null, so optional fields treat both as missing.
+// A cleared field can arrive as '' or null, so optional fields treat both as missing.
 const blank = z.union([z.literal(''), z.null()]).transform(() => undefined);
 const optional = <T extends z.ZodType>(schema: T) => z.union([schema, blank]).optional();
 const list = <T extends z.ZodType>(schema: T) =>
   z.union([z.array(schema), z.null()]).optional().transform((v) => v ?? []);
 
-const image = z.string().regex(/^\/images\//, 'Image paths start with /images/');
+// A file in public/images (Directus images are saved under /images/cms), or a full image URL
+const image = z.string().regex(/^(\/images\/|https?:\/\/)/, 'Image paths start with /images/');
 const link = z.url();
 
 const settings = defineCollection({
-  loader: glob({ base: './src/content/settings', pattern: '*.yml' }),
+  loader: directusLoader('settings'),
   schema: z.object({
     name: z.string(),
     description: z.string(),
@@ -37,7 +38,7 @@ const settings = defineCollection({
 });
 
 const pages = defineCollection({
-  loader: glob({ base: './src/content/pages', pattern: '*.md' }),
+  loader: directusLoader('pages'),
   schema: z.object({
     title: z.string(),
     description: optional(z.string()),
@@ -46,6 +47,8 @@ const pages = defineCollection({
     award: optional(z.string()),
     image: optional(image),
     gallery: list(image),
+    /** Shop page only: conventions, guest spots, events and the crew (Directus) */
+    life_gallery: list(image),
     tabs: list(
       z.object({
         title: z.string(),
@@ -57,7 +60,7 @@ const pages = defineCollection({
 });
 
 const artists = defineCollection({
-  loader: glob({ base: './src/content/artists', pattern: '*.md' }),
+  loader: directusLoader('artists'),
   schema: z.object({
     name: z.string(),
     short_name: z.string(),
@@ -72,13 +75,15 @@ const artists = defineCollection({
     booking_url: optional(z.string()),
     has_flash: z.union([z.boolean(), blank]).transform((v) => v === true),
     gallery: list(image),
+    /** Only set in the local Directus preview: a draft that isn't on the real site */
+    draft: z.boolean().default(false),
   }).transform(({ instagram, links, ...rest }) => ({
     ...rest,
     links: [...new Set([...(instagram ? [instagram] : []), ...links])],
   })),
 });
 
-// Event times are local wall-clock times in the shop's time zone, as Pages CMS saves them
+// Event times are local wall-clock times in the shop's time zone, as Directus saves them
 // ("2026-12-13T14:00"). YAML may read a bare date ("2026-12-13") as a Date, so accept both.
 const wallTime = z
   .union([z.string(), z.date()])
@@ -86,7 +91,7 @@ const wallTime = z
   .refine((v) => /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(v), 'Use a date like 2026-12-13 or 2026-12-13T14:00');
 
 const events = defineCollection({
-  loader: glob({ base: './src/content/events', pattern: '*.md' }),
+  loader: directusLoader('events'),
   schema: z.object({
     title: z.string(),
     start: wallTime,
@@ -97,6 +102,8 @@ const events = defineCollection({
     location: optional(z.string()),
     link: optional(link),
     link_label: optional(z.string()),
+    /** Only set in the local Directus preview: a draft that isn't on the real site */
+    draft: z.boolean().default(false),
   })
     // The CMS can't stop an end time earlier than the start (say, after only the start date
     // was changed). Ignore that end rather than fail the build, so the event still shows correctly.

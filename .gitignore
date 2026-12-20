@@ -25,3 +25,9 @@ pnpm-debug.log*
 
 # local Claude tooling
 .claude/
+
+# wrangler
+.wrangler/
+
+# Images downloaded from Directus at build time (src/lib/directus.ts)
+public/images/cms/

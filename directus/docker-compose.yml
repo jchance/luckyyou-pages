@@ -1,0 +1,21 @@
+# Local Directus prototype for Lucky You. Run from this folder: docker compose up -d
+# Admin panel: http://localhost:8055  (logins are in .env)
+services:
+  directus:
+    image: directus/directus:12.6.1
+    ports:
+      - "127.0.0.1:8055:8055"
+    volumes:
+      - ./database:/directus/database
+      - ./uploads:/directus/uploads
+      - ./extensions:/directus/extensions
+    env_file: .env
+    environment:
+      DB_CLIENT: sqlite3
+      DB_FILENAME: /directus/database/data.db
+      PUBLIC_URL: http://localhost:8055
+      WEBSOCKETS_ENABLED: "true"
+      AI_ENABLED: "false"
+      EXTENSIONS_AUTO_RELOAD: "true"
+      # Let the preview pane show the local site (Directus blocks framing other sites by default)
+      CONTENT_SECURITY_POLICY_DIRECTIVES__FRAME_SRC: "'self' http://localhost:4321"

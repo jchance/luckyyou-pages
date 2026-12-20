@@ -1,0 +1,58 @@
+# Lucky You's Directus on the Ping Stack Social server, in /opt/directus-luckyyou.
+# Deployed by directus/deploy.sh. Nothing here touches Ping Stack Social:
+# no public ports, its own network, and Cloudflare Tunnel in place of Caddy.
+name: directus-luckyyou
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  directus:
+    image: directus/directus:12.6.1
+    restart: unless-stopped
+    # Loopback only, for an SSH port forward (ssh -L 8056:127.0.0.1:8056).
+    # The public way in is the tunnel.
+    ports:
+      - "127.0.0.1:8056:8055"
+    volumes:
+      - ./database:/directus/database
+      - ./uploads:/directus/uploads
+      - ./extensions:/directus/extensions
+    env_file: .env
+    environment:
+      DB_CLIENT: sqlite3
+      DB_FILENAME: /directus/database/data.db
+      PUBLIC_URL: https://cms.luckyyoutattooemporium.com
+      WEBSOCKETS_ENABLED: "true"
+      AI_ENABLED: "false"
+      # Requests arrive from cloudflared with the visitor's address in
+      # X-Forwarded-For, which Directus trusts by default (IP_TRUST_PROXY),
+      # so rate limits count each visitor, not the tunnel.
+      RATE_LIMITER_ENABLED: "true"
+      AUTH_LOGIN_ATTEMPTS: "10"
+      FILES_MAX_UPLOAD_SIZE: 50mb
+      # The preview pane shows the live site and the workers.dev copy
+      CONTENT_SECURITY_POLICY_DIRECTIVES__FRAME_SRC: "'self' https://luckyyoutattooemporium.com https://luckyyou-site.lucky-you-tattoo.workers.dev"
+    mem_limit: 768m
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8055/server/ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.1
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    depends_on:
+      directus:
+        condition: service_healthy
+    mem_limit: 128m
+    logging: *logging

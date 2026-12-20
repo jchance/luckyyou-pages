@@ -1,0 +1,7 @@
+{
+  "name": "directus-extension-luckyyou-shrink-photos",
+  "description": "Shrinks uploaded photos to at most 2,400px on the long side.",
+  "version": "1.0.0",
+  "type": "module",
+  "directus:extension": { "type": "hook", "path": "index.js", "source": "index.js", "host": "^12.0.0" }
+}

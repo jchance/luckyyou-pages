@@ -14,7 +14,7 @@ import {
   siYoutube,
 } from 'simple-icons';
 
-// Artists paste profile links in Pages CMS; the platform, icon, and handle come from the link.
+// Artists paste profile links in Directus; the platform, icon, and handle come from the link.
 // Brand icons are from Simple Icons (https://simpleicons.org, CC0).
 
 export interface SocialLink {
