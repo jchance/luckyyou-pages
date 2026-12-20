@@ -99,10 +99,12 @@ Cloudflare stays at $0. Workers static assets, Web Analytics, DNS and the tunnel
 
 ## Still to do
 
-1. **Turn off DNSSEC at Wix, wait about a day, then move the nameservers** to `gloria.ns.cloudflare.com` and `jaziel.ns.cloudflare.com`. After that, check `cms.luckyyoutattooemporium.com`.
-2. **Point the site's build at Directus.** Merge this branch into `main`, then set `CONTENT_SOURCE=directus`, `DIRECTUS_URL=https://cms.luckyyoutattooemporium.com` and `DIRECTUS_TOKEN` (`WEBSITE_TOKEN` in `directus/.env.production`) as Workers Builds variables, and check a build. Saves in Directus already start builds, but until then those builds read the Markdown files.
-3. **Owner logins:** add the owners' emails and text them sign-in links. Owners add the artists.
-4. **Cutover:** point `@` and `www` at the Worker, set the preview links to the shop's domain, stop editing in Pages CMS, and retire it.
+Done on December 20, 2026: the nameservers moved to Cloudflare, the root domain and `www` point at the Worker (`www` redirects to the root), Web Analytics counts the domain, and the site builds only from this Directus. Workers Builds has `DIRECTUS_URL` and `DIRECTUS_TOKEN` (the `WEBSITE_TOKEN`).
+
+1. **Preview links:** run `SITE_URL=https://luckyyoutattooemporium.com` with `admin-settings.mjs` against this server, so the eye icon opens the live site. Drafts don't show there, since the live site only has published items.
+2. **Owner logins:** add the owners' emails and text them sign-in links. Owners add the artists.
+3. **Move the domain to Cloudflare Registrar**, then turn DNSSEC back on in Cloudflare. Cancel the Wix site plan once the transfer is done.
+4. **The three test events** are drafts here. Delete them once they're no longer needed for testing.
 
 ## Noticed while looking
 
