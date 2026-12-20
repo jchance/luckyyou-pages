@@ -99,12 +99,11 @@ Cloudflare stays at $0. Workers static assets, Web Analytics, DNS and the tunnel
 
 ## Still to do
 
-Done on December 20, 2026: the nameservers moved to Cloudflare, the root domain and `www` point at the Worker (`www` redirects to the root), Web Analytics counts the domain, and the site builds only from this Directus. Workers Builds has `DIRECTUS_URL` and `DIRECTUS_TOKEN` (the `WEBSITE_TOKEN`).
+Done on December 20, 2026: the nameservers moved to Cloudflare, the root domain and `www` point at the Worker (`www` redirects to the root), Web Analytics counts the domain, the site builds only from this Directus, and the preview links open the live site (drafts don't show there, since the live site only has published items). Workers Builds has `DIRECTUS_URL` and `DIRECTUS_TOKEN` (the `WEBSITE_TOKEN`).
 
-1. **Preview links:** run `SITE_URL=https://luckyyoutattooemporium.com` with `admin-settings.mjs` against this server, so the eye icon opens the live site. Drafts don't show there, since the live site only has published items.
-2. **Owner logins:** add the owners' emails and text them sign-in links. Owners add the artists.
-3. **Move the domain to Cloudflare Registrar**, then turn DNSSEC back on in Cloudflare. Cancel the Wix site plan once the transfer is done.
-4. **The three test events** are drafts here. Delete them once they're no longer needed for testing.
+1. **Owner logins:** add the owners' emails and text them sign-in links. Owners add the artists.
+2. **Move the domain to Cloudflare Registrar**, then turn DNSSEC back on in Cloudflare. Cancel the Wix site plan once the transfer is done.
+3. **The three test events** are drafts here. Delete them once they're no longer needed for testing.
 
 ## Noticed while looking
 
