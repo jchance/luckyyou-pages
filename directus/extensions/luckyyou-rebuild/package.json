@@ -1,0 +1,7 @@
+{
+  "name": "directus-extension-luckyyou-rebuild",
+  "description": "Rebuilds the website a couple of minutes after content changes.",
+  "version": "1.0.0",
+  "type": "module",
+  "directus:extension": { "type": "hook", "path": "index.js", "source": "index.js", "host": "^12.0.0" }
+}

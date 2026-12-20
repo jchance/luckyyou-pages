@@ -28,3 +28,6 @@ pnpm-debug.log*
 
 # wrangler
 .wrangler/
+
+# Images downloaded from Directus at build time (src/lib/directus.ts)
+public/images/cms/

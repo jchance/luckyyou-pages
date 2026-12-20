@@ -2,6 +2,7 @@ import { readdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import sharp from 'sharp';
 import { url } from './url';
+import { isDirectusAsset, directusImageSize, directusThumb } from './directus';
 
 // Smaller WebP copies of every image in public/images, generated at build time
 // (see src/pages/thumbs/[w]/[...path].ts). The originals stay untouched, so Pages CMS
@@ -45,6 +46,12 @@ export function imageSize(src: string) {
 
 /** src, srcset, and intrinsic size for an <img>. Non-raster images (SVG) pass through. */
 export async function responsive(src: string) {
+  // Images from the Directus prototype: Directus knows their size and makes the smaller copies.
+  if (isDirectusAsset(src)) {
+    const { width, height } = await directusImageSize(src);
+    const candidates = THUMB_WIDTHS.filter((w) => w < width).map((w) => `${directusThumb(src, w)} ${w}w`);
+    return { src, srcset: width ? [...candidates, `${src} ${width}w`].join(', ') : undefined, width: width || undefined, height: height || undefined };
+  }
   if (!RASTER.test(src)) return { src: url(src), srcset: undefined, width: undefined, height: undefined };
   const { width, height } = await imageSize(src);
   const candidates = THUMB_WIDTHS.filter((w) => w < width).map((w) => `${url(thumbPath(src, w))} ${w}w`);

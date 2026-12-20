@@ -1,0 +1,7 @@
+{
+  "name": "directus-extension-luckyyou-guard",
+  "description": "Permission rules Directus can't express: artists can't comment, and can only add photos to their own gallery.",
+  "version": "1.0.0",
+  "type": "module",
+  "directus:extension": { "type": "hook", "path": "index.js", "source": "index.js", "host": "^12.0.0" }
+}
