@@ -18,7 +18,7 @@ const H = 630;
 export const GET: APIRoute = async ({ props }) => {
   const event = (props as { event: CollectionEntry<'events'> }).event;
   const src = event.data.image!;
-  // A flyer from the Directus prototype is a URL; one from Pages CMS is a file in public/
+  // The dev server links flyers straight to Directus; a real build saves them in public/
   const flyer = /^https?:/.test(src)
     ? Buffer.from(await (await fetch(src)).arrayBuffer())
     : await readFile(join(process.cwd(), 'public', src));

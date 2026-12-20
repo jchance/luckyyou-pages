@@ -1,7 +1,7 @@
-# Directus prototype
+# Directus
 
-A local Directus for trying out a self-hosted CMS for the Lucky You site. Nothing here is
-deployed; the live site still uses Pages CMS and the files in `src/content`.
+The site's CMS. The live one runs at https://cms.luckyyoutattooemporium.com on the Hetzner
+server (see `DEPLOY-PLAN.md`). This folder also runs a local copy for development.
 
 - Admin panel: http://localhost:8055/admin
 - Logins and passwords: `directus/.env` (gitignored)
@@ -40,14 +40,15 @@ Rebuild from scratch (wipes anything changed by hand in Directus):
     docker compose -f directus/docker-compose.yml up -d
     node directus/setup.mjs
 
-Then restart the Astro dev server, since setup makes a new website key.
+`setup.mjs` imported the content from the Markdown files the site used before Directus, which
+were removed when the site switched over. To rebuild from scratch, check out a commit from before
+the switch, or copy the production database instead (see `DEPLOY-PLAN.md`). Then restart the Astro dev server, since setup makes a new website key.
 
 ## The site
 
-With `CONTENT_SOURCE=directus` in the repo's `.env` (see `.env.example`), `npm run dev` reads
-content from Directus instead of `src/content`. The dev server checks Directus's activity log
-every two seconds and reloads after any save. Without that setting, the site builds from the
-Markdown files as before.
+With the repo's `.env` set up (see `.env.example`), `npm run dev` reads content from the local
+Directus. The dev server checks Directus's activity log every two seconds and reloads after
+any save.
 
 The eye icon on an artist, event or page opens the real page beside the form. Draft artists and
 events show there (and at their own address) with a red Draft banner, but stay out of lists and

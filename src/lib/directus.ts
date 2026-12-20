@@ -3,15 +3,13 @@ import { mkdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { loadEnv } from 'vite';
 
-// Reading content from the local Directus prototype instead of src/content.
-// Turn it on with CONTENT_SOURCE=directus in .env (see .env.example). The rest of the site
-// doesn't change: each loader hands Astro the same shape the Markdown files have, so the
-// schemas in content.config.ts still check everything.
+// Reading the site's content from Directus. DIRECTUS_URL and DIRECTUS_TOKEN come from .env
+// locally (see .env.example) and from the Workers Builds variables for the live site.
+// The schemas in content.config.ts check everything each loader returns.
 
 const env = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '');
 export const DIRECTUS_URL = (env.DIRECTUS_URL || 'http://localhost:8055').replace(/\/$/, '');
 const TOKEN = env.DIRECTUS_TOKEN;
-export const fromDirectus = env.CONTENT_SOURCE === 'directus';
 
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(DIRECTUS_URL + path, { headers: TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {} });

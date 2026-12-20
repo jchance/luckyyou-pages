@@ -4,8 +4,7 @@ import { loadEnv } from 'vite';
 
 const env = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '');
 
-// When the dev server reads from the local Directus prototype (CONTENT_SOURCE=directus in
-// .env), it checks Directus's activity log every two seconds and reloads content after any
+// The dev server checks Directus's activity log every two seconds and reloads content after any
 // save, so http://localhost:4321 shows changes without a restart. Polling keeps the dev server
 // on localhost: Directus runs in Docker and can't reach it otherwise.
 /** @type {import('astro').AstroIntegration} */
@@ -21,7 +20,7 @@ const directusRefresh = {
         res.setHeader('Location', m[1] === 'home' ? '/' : `/${m[1]}/`);
         res.end();
       });
-      if (env.CONTENT_SOURCE !== 'directus' || !refreshContent) return;
+      if (!refreshContent) return;
       const base = (env.DIRECTUS_URL || 'http://localhost:8055').replace(/\/$/, '');
       const watched = 'artists,artists_files,events,pages,pages_files,pages_life_files,shop_info,directus_files';
       const url = `${base}/activity?fields=id&sort=-id&limit=1&filter[collection][_in]=${watched}`;

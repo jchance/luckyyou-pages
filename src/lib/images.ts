@@ -5,8 +5,8 @@ import { url } from './url';
 import { isDirectusAsset, directusImageSize, directusThumb } from './directus';
 
 // Smaller WebP copies of every image in public/images, generated at build time
-// (see src/pages/thumbs/[w]/[...path].ts). The originals stay untouched, so Pages CMS
-// uploads keep working; new uploads get their smaller sizes on the next build.
+// (see src/pages/thumbs/[w]/[...path].ts), including the Directus images a build saves
+// under public/images/cms. The originals stay untouched.
 
 export const THUMB_WIDTHS = [400, 800] as const;
 const PUBLIC = join(process.cwd(), 'public');

@@ -1,0 +1,3 @@
+# Directus's Preview button opens pages by name; the home page lives at the site root.
+/_preview/pages/home  /  302
+/_preview/pages/:slug  /:slug/  302
