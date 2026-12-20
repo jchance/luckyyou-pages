@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection, getEntry } from 'astro:content';
 import { absolute, styleList } from '../lib/url';
+import { listed } from '../lib/content';
 import { formatDay, formatTime, getEvents } from '../lib/events';
 
 // /llms.txt: a plain-text summary of the shop for AI assistants (https://llmstxt.org).
@@ -25,7 +26,7 @@ export const GET: APIRoute = async ({ site }) => {
   const shop = (await getEntry('settings', 'site'))!.data;
   const home = (await getEntry('pages', 'home'))!.data;
   const pages = Object.fromEntries((await getCollection('pages')).map((p) => [p.id, p.data]));
-  const artists = (await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
+  const artists = listed(await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
   const { upcoming } = await getEvents();
   const link = (path: string) => absolute(path, site);
 
