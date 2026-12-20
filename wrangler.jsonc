@@ -5,6 +5,11 @@
   // Set CF_BEACON_TOKEN (Web Analytics, the token for the hostname being served) at build time.
   "name": "luckyyou-site",
   "compatibility_date": "2026-12-16",
+  // The live domain. www redirects to the root through a zone redirect rule,
+  // so only the root is attached here.
+  "routes": [
+    { "pattern": "luckyyoutattooemporium.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
