@@ -78,6 +78,8 @@ The `luckyyou-rebuild` extension calls the Workers Builds deploy hook (`DEPLOY_H
 
 A second hook, `nightly-rebuild`, is called by `.github/workflows/nightly-rebuild.yml` at 05:15 UTC so ended events move to Past events.
 
+The admin's photo previews come from `cms.luckyyoutattooemporium.com/assets/`. Each request would otherwise travel from Cloudflare's US edge to the server in Finland (about 0.5 seconds), so a Cloudflare cache rule on the zone caches `/assets/*` on that host, following Directus's own `public, max-age=30 days` header. A cached preview loads in about 0.1 seconds. This is safe because every file in the library can be read without signing in. If private files are ever added, remove the rule first. Everything else on that host (the admin, saves, sign-in) isn't cached.
+
 ## Shop page photos
 
 The shop page has two photo lists: the usual `gallery` ("Inside the shop") and `life_gallery` ("Shop life", in the `pages_life_files` table). `directus/add-shop-life.mjs` adds the second list to a Directus that doesn't have it yet, and is safe to run again.
