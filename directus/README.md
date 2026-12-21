@@ -54,6 +54,19 @@ The eye icon on an artist, event or page opens the real page beside the form. Dr
 events show there (and at their own address) with a red Draft banner, but stay out of lists and
 menus; a real build leaves them out. Pages have no drafts: edits go live when saved.
 
+## Insights dashboard
+
+**Insights → Website content** shows owners and admins what's on the site, what's waiting in
+drafts, upcoming events, recent edits, photos added each week and how many photos each artist
+has. Owners can view it but not change it; artists don't see Insights. `add-dashboard.mjs`
+builds it (`setup.mjs` runs it too). Run it again after adding or removing an artist, so the
+per-artist photo counts match:
+
+    node directus/add-dashboard.mjs
+
+For the server, add `DIRECTUS_API=https://cms.luckyyoutattooemporium.com
+DIRECTUS_ENV_FILE=directus/.env.production DIRECTUS_OTP=<code from your authenticator app>`.
+
 ## Extensions (`directus/extensions`)
 
 - `luckyyou-signin-link`: makes a set-password link for an owner to text to an artist, since
@@ -62,7 +75,8 @@ menus; a real build leaves them out. Pages have no drafts: edits go live when sa
 - `luckyyou-signin-link-button`: the "Get sign-in link" button on a login's page. It also
   trims the login page for owners, starts phones with the side menus closed, adds the
   home screen icon, and shows gallery photos at 160px (96px on phones) from Directus's 300px
-  thumbnails, so they're big enough to tell apart.
+  thumbnails, so they're big enough to tell apart. It also keeps the "Recent edits" dashboard
+  panel's collection names on one line.
 - `luckyyou-guard`: stops artists commenting or adding photos to someone else's gallery,
   checks social account links, and opens a new artist's login on their profile.
 - `luckyyou-shrink-photos`: shrinks uploaded photos to 2,400px on the long side and drops

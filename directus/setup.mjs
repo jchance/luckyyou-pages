@@ -695,4 +695,7 @@ await api('POST', '/fields/directus_users', {
 // ---------- the shop page's second photo list, Shop life ----------
 await import('./add-shop-life.mjs');
 
+// ---------- the owners' "Website content" dashboard in Insights ----------
+await import('./add-dashboard.mjs');
+
 await import('./admin-settings.mjs');

@@ -66,7 +66,10 @@ try {
 .many-to-many .v-list-item .render-template { height: auto !important; max-height: none !important; align-items: center; gap: 12px; }
 @media (max-width: 600px) {
   .many-to-many .v-list-item .render-template img { width: 96px !important; height: 96px !important; }
-}`;
+}
+/* The "Recent edits" dashboard panel: Directus shows the collection name as a block, which
+   wraps it onto a hidden second line. Keep it on the same line as the rest. */
+.render-template > div[field="collection"] { display: inline-block; }`;
   document.head.appendChild(style);
 
   const SMALL = 'key=system-small-cover';
