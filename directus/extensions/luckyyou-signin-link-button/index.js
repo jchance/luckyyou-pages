@@ -51,6 +51,38 @@ try {
     // No icon; the browser uses its default
   }
 })();
+// Bigger photo previews in galleries (artist galleries, page photos, Shop life photos).
+// Directus shows each photo as a 38px square from a 64px thumbnail, too small to tell photos
+// apart. Show them at 160px, and ask Directus for its 300px thumbnail so they stay sharp.
+{
+  const style = document.createElement('style');
+  style.id = 'luckyyou-gallery-thumbs';
+  style.textContent = `
+.many-to-many .v-list-item .render-template img {
+  width: 160px !important; height: 160px !important; max-height: none !important;
+  object-fit: cover; border-radius: 6px;
+}
+.many-to-many .v-list-item.block { height: auto !important; min-height: 0 !important; padding-block: 8px !important; }
+.many-to-many .v-list-item .render-template { height: auto !important; max-height: none !important; align-items: center; gap: 12px; }
+@media (max-width: 600px) {
+  .many-to-many .v-list-item .render-template img { width: 96px !important; height: 96px !important; }
+}`;
+  document.head.appendChild(style);
+
+  const SMALL = 'key=system-small-cover';
+  const sharpen = (img) => {
+    if (img.src.includes(SMALL) && img.closest('.many-to-many .render-template')) {
+      img.src = img.src.replace(SMALL, 'key=system-medium-cover');
+    }
+  };
+  new MutationObserver((changes) => {
+    for (const c of changes) {
+      if (c.type === 'attributes') sharpen(c.target);
+      else for (const n of c.addedNodes) if (n.nodeType === 1) (n.tagName === 'IMG' ? [n] : n.querySelectorAll('img')).forEach(sharpen);
+    }
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+}
+
 const hideFields = (fields) =>
   fields.map((f) => `.v-form > .field[data-collection="directus_users"][data-field="${f}"]`).join(',\n') + ' { display: none !important; }';
 function setStyle(css) {

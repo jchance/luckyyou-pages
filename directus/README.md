@@ -60,8 +60,9 @@ menus; a real build leaves them out. Pages have no drafts: edits go live when sa
   Directus only emails them. It copies how Directus 12.6 builds reset links, so run
   `test-on-copy.sh` after upgrading Directus.
 - `luckyyou-signin-link-button`: the "Get sign-in link" button on a login's page. It also
-  trims the login page for owners, starts phones with the side menus closed, and adds the
-  home screen icon.
+  trims the login page for owners, starts phones with the side menus closed, adds the
+  home screen icon, and shows gallery photos at 160px (96px on phones) from Directus's 300px
+  thumbnails, so they're big enough to tell apart.
 - `luckyyou-guard`: stops artists commenting or adding photos to someone else's gallery,
   checks social account links, and opens a new artist's login on their profile.
 - `luckyyou-shrink-photos`: shrinks uploaded photos to 2,400px on the long side and drops
