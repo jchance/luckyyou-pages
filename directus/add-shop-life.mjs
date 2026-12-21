@@ -18,12 +18,21 @@ const env = Object.fromEntries(
     .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]),
 );
 
-const login = await fetch(API + '/auth/login', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ email: env.ADMIN_EMAIL, password: env.ADMIN_PASSWORD }),
-}).then((r) => r.json());
-const token = login.data.access_token;
+// ADMIN_TOKEN (the "Scripts" login's key, in directus/.env.production) works with two-factor
+// on. Without it, sign in with the admin email and password.
+async function signIn() {
+  if (env.ADMIN_TOKEN) return env.ADMIN_TOKEN;
+  const login = await fetch(API + '/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: env.ADMIN_EMAIL, password: env.ADMIN_PASSWORD }),
+  }).then((r) => r.json());
+  if (login.data) return login.data.access_token;
+  console.error(`Sign-in failed: ${login.errors?.[0]?.message ?? 'unknown error'}`);
+  if (login.errors?.[0]?.extensions?.code === 'INVALID_OTP') console.error('Two-factor is on: add ADMIN_TOKEN to the env file (see directus/README.md).');
+  process.exit(1);
+}
+const token = await signIn();
 
 async function api(method, path, body) {
   const res = await fetch(API + path, {

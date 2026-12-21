@@ -5,8 +5,7 @@
 // adding or removing an artist to update the per-artist photo counts.
 // Run from the repo root: node directus/add-dashboard.mjs
 // For the server: DIRECTUS_API=https://cms.luckyyoutattooemporium.com
-//   DIRECTUS_ENV_FILE=directus/.env.production DIRECTUS_OTP=<6-digit code> node directus/add-dashboard.mjs
-// (DIRECTUS_OTP is the code from your authenticator app, when the admin login has two-factor on.)
+//   DIRECTUS_ENV_FILE=directus/.env.production node directus/add-dashboard.mjs
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -20,17 +19,21 @@ const env = Object.fromEntries(
     .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]),
 );
 
-const login = await fetch(API + '/auth/login', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ email: env.ADMIN_EMAIL, password: env.ADMIN_PASSWORD, otp: process.env.DIRECTUS_OTP || undefined }),
-}).then((r) => r.json());
-if (!login.data) {
+// ADMIN_TOKEN (the "Scripts" login's key, in directus/.env.production) works with two-factor
+// on. Without it, sign in with the admin email and password.
+async function signIn() {
+  if (env.ADMIN_TOKEN) return env.ADMIN_TOKEN;
+  const login = await fetch(API + '/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: env.ADMIN_EMAIL, password: env.ADMIN_PASSWORD }),
+  }).then((r) => r.json());
+  if (login.data) return login.data.access_token;
   console.error(`Sign-in failed: ${login.errors?.[0]?.message ?? 'unknown error'}`);
-  if (login.errors?.[0]?.extensions?.code === 'INVALID_OTP') console.error('Set DIRECTUS_OTP to the current code from your authenticator app.');
+  if (login.errors?.[0]?.extensions?.code === 'INVALID_OTP') console.error('Two-factor is on: add ADMIN_TOKEN to the env file (see directus/README.md).');
   process.exit(1);
 }
-const token = login.data.access_token;
+const token = await signIn();
 
 async function api(method, path, body) {
   const res = await fetch(API + path, {
