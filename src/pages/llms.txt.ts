@@ -51,6 +51,7 @@ export const GET: APIRoute = async ({ site }) => {
 
   lines.push('## Artists', '');
   if (pages.book?.intro) lines.push(plain(pages.book.intro), '');
+  if (pages.book?.warning) lines.push(plain(pages.book.warning), '');
   for (const { id, data: a, body } of artists) {
     const details = [a.role, a.styles.length ? styleList(a.styles) : '', firstParagraph(body)].filter(Boolean);
     lines.push(`- [${a.name}](${link(`/artists/${id}/`)}): ${details.join('. ')}`);

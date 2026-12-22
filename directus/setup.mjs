@@ -695,6 +695,9 @@ await api('POST', '/fields/directus_users', {
 // ---------- the shop page's second photo list, Shop life ----------
 await import('./add-shop-life.mjs');
 
+// ---------- the booking page's scam warning ----------
+await import('./add-book-warning.mjs');
+
 // ---------- the owners' "Website content" dashboard in Insights ----------
 await import('./add-dashboard.mjs');
 

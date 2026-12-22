@@ -71,7 +71,7 @@ DIRECTUS_ENV_FILE=directus/.env.production`.
 
 The admin login on the server uses two-factor sign-in, so scripts can't sign in with its
 password. They use the **Scripts** login instead: an admin login with no password, only a key,
-saved as `ADMIN_TOKEN` in `directus/.env.production`. `add-dashboard.mjs`, `add-shop-life.mjs`
+saved as `ADMIN_TOKEN` in `directus/.env.production`. `add-dashboard.mjs`, `add-shop-life.mjs`, `add-book-warning.mjs`
 and `admin-settings.mjs` use `ADMIN_TOKEN` when it's set, and the email and password otherwise
 (as on the local copy). To cut the scripts off, suspend the Scripts login in **User Directory**.
 To replace the key, generate a new token on that login and update `ADMIN_TOKEN`.

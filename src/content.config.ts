@@ -44,6 +44,8 @@ const pages = defineCollection({
     description: optional(z.string()),
     heading: optional(z.string()),
     intro: optional(z.string()),
+    /** Booking page only: the scam warning in its own box */
+    warning: optional(z.string()),
     award: optional(z.string()),
     image: optional(image),
     gallery: list(image),

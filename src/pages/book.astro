@@ -3,9 +3,10 @@ import { listed } from '../lib/content';
 import { getCollection, getEntry } from 'astro:content';
 import Img from '../components/Img.astro';
 import Base from '../layouts/Base.astro';
-import { url, styleList } from '../lib/url';
+import { url, md, styleList } from '../lib/url';
 import { isVenue } from '../lib/socials';
 import VenueIcon from '../components/VenueIcon.astro';
+import { pageShare } from '../lib/share-pages';
 
 const page = (await getEntry('pages', 'book'))!.data;
 const site = (await getEntry('settings', 'site'))!.data;
@@ -23,11 +24,22 @@ const linkLabel = (href: string) => {
 };
 ---
 
-<Base title={page.title} description={page.description}>
+<Base title={page.title} description={page.description} shareImage={await pageShare('book', `The artists at ${site.name}`)}>
   <div class="wrap page-head">
     <h1>{page.heading ?? page.title}</h1>
     {page.intro && <p>{page.intro}</p>}
   </div>
+
+  {
+    page.warning && (
+      <div class="wrap">
+        <section class="warning" aria-labelledby="warning-title">
+          <h2 id="warning-title">Watch out for fake accounts</h2>
+          <div set:html={md(page.warning)} />
+        </section>
+      </div>
+    )
+  }
 
   <ul class="wrap artists">
     {
@@ -62,6 +74,32 @@ const linkLabel = (href: string) => {
 </Base>
 
 <style>
+  .warning {
+    margin-bottom: 2rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--ink-2);
+    border: 1px solid var(--rule);
+    border-left: 6px solid var(--red);
+  }
+  .warning h2 {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: var(--step-1);
+    color: var(--bone);
+    margin-bottom: 0.6rem;
+  }
+  .warning div {
+    max-width: 70ch;
+  }
+  .warning div :global(p) {
+    margin-bottom: 0.6em;
+  }
+  .warning div :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .warning div :global(strong) {
+    color: var(--gold-hi);
+  }
   .artists {
     list-style: none;
     margin-block: 0;
