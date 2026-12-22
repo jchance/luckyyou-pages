@@ -11,8 +11,27 @@ const env = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '');
 export const DIRECTUS_URL = (env.DIRECTUS_URL || 'http://localhost:8055').replace(/\/$/, '');
 const TOKEN = env.DIRECTUS_TOKEN;
 
+const auth: Record<string, string> = TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {};
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** fetch, but wait and try again when Directus is busy (its rate limit answers 429), restarting
+ *  or unreachable. Without this, one refused photo out of hundreds fails the whole build. */
+async function patientFetch(url: string, headers: Record<string, string> = {}): Promise<Response> {
+  const tries = import.meta.env.DEV ? 1 : 6;
+  for (let i = 1; ; i++) {
+    const res = await fetch(url, { headers }).catch((err: Error) => err);
+    const busy = res instanceof Error || res.status === 429 || res.status >= 500;
+    if (busy && i < tries) {
+      await wait(500 * 2 ** (i - 1) + Math.random() * 500);
+      continue;
+    }
+    if (res instanceof Error) throw res;
+    return res;
+  }
+}
+
 async function get<T>(path: string): Promise<T> {
-  const res = await fetch(DIRECTUS_URL + path, { headers: TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {} });
+  const res = await patientFetch(DIRECTUS_URL + path, auth);
   if (!res.ok) throw new Error(`Directus ${path} -> ${res.status} ${await res.text()}`);
   return ((await res.json()) as { data: T }).data;
 }
@@ -68,7 +87,11 @@ function download(f: NonNullable<DFile>, sitePath: string) {
         if (have && have.mtimeMs >= changed) return;
         // Cloudflare caches these addresses for 30 days, and a replaced photo keeps its id.
         // The change time gives each version its own address, so a build never gets the old one.
-        const res = await fetch(`${DIRECTUS_URL}/assets/${f.id}?v=${changed}`, { headers: TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {} });
+        // Asking without the key lets Cloudflare's copy answer, so a build only bothers Directus
+        // for photos that are new. Photos are public; the key is only for one that isn't.
+        const address = `${DIRECTUS_URL}/assets/${f.id}?v=${changed}`;
+        let res = await patientFetch(address);
+        if (res.status === 403 && TOKEN) res = await patientFetch(address, auth);
         if (!res.ok) throw new Error(`Directus file ${f.id} -> ${res.status}`);
         await mkdir(dirname(dest), { recursive: true });
         await writeFile(dest, new Uint8Array(await res.arrayBuffer()));
