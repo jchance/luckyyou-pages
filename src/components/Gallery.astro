@@ -17,20 +17,18 @@ interface Props {
 const { images, label, alt = `${label}`, book } = Astro.props;
 const external = book && /^https?:/.test(book.href);
 
-// Long galleries start with the first 24 photos. The rest are a second list, so the photos
-// already on screen don't move when it opens. A handful more than 24 just shows them all.
+// Long galleries start with 24 photos, which fills every row at two, three or four across.
+// A handful more than 24 just shows them all.
 const FIRST = 24;
 const photos = await Promise.all(images.map(async (src, i) => ({ src, i, full: await viewerSrc(src) })));
-const groups = images.length > FIRST + 6 ? [photos.slice(0, FIRST), photos.slice(FIRST)] : [photos];
+const long = images.length > FIRST + 6;
 ---
 
 <div class="gallery" data-gallery data-alt={alt}>
-  {groups.map((group, g) => (
-  <div class:list={{ more: g > 0 }} data-more={g > 0 || undefined}>
-  <ul class="masonry">
+  <ul class="photos" style={`--phone: ${Math.min(images.length, 2)}; --tablet: ${Math.min(images.length, 3)}; --desktop: ${Math.min(images.length, 4)}`}>
     {
-      group.map(({ src, i, full }) => (
-        <li>
+      photos.map(({ src, i, full }) => (
+        <li class:list={{ extra: long && i >= FIRST }}>
           <button type="button" class="thumb" data-full={full} aria-label={`View larger: ${alt}, ${i + 1} of ${images.length}`}>
             <Img src={src} alt="" sizes="(min-width: 1100px) 290px, (min-width: 700px) 33vw, 50vw" loading={i < 6 ? 'eager' : 'lazy'} />
           </button>
@@ -38,9 +36,7 @@ const groups = images.length > FIRST + 6 ? [photos.slice(0, FIRST), photos.slice
       ))
     }
   </ul>
-  </div>
-  ))}
-  {groups.length > 1 && (
+  {long && (
     <p class="show-all">
       <button type="button" class="btn btn-line" data-show-all>Show all {images.length} photos</button>
     </p>
@@ -65,7 +61,7 @@ const groups = images.length > FIRST + 6 ? [photos.slice(0, FIRST), photos.slice
 </div>
 <noscript>
   <style is:inline>
-    .more { display: block !important; }
+    .photos .extra { display: block !important; }
     .show-all { display: none; }
   </style>
 </noscript>
@@ -80,50 +76,15 @@ const groups = images.length > FIRST + 6 ? [photos.slice(0, FIRST), photos.slice
     let index = 0;
     const at = (i: number) => (i + thumbs.length) % thumbs.length;
 
-    const more = gallery.querySelector<HTMLElement>('[data-more]');
+    const extra = [...gallery.querySelectorAll<HTMLElement>('.extra')];
     const showAll = gallery.querySelector<HTMLButtonElement>('[data-show-all]');
-    const rest = more ? [...more.querySelectorAll('li')] : [];
-    // Carry the first photos' columns on down: each photo goes under whichever column is
-    // shortest, so there's no gap where the two sets meet.
-    const arrange = () => {
-      const bottoms = new Map<number, number>();
-      let width = 0;
-      gallery.querySelectorAll<HTMLElement>('.masonry > li').forEach((li) => {
-        if (rest.includes(li as HTMLLIElement)) return;
-        const box = li.getBoundingClientRect();
-        width = box.width;
-        const left = Math.round(box.left);
-        bottoms.set(left, Math.max(bottoms.get(left) ?? -Infinity, box.bottom + 8));
-      });
-      const ends = [...bottoms].sort((a, b) => a[0] - b[0]).map(([, bottom]) => bottom);
-      const columns = ends.map(() => document.createElement('ul'));
-      more!.replaceChildren(...columns);
-      const top = more!.getBoundingClientRect().top;
-      columns.forEach((ul, i) => (ul.style.marginTop = `${ends[i] - top}px`));
-      for (const li of rest) {
-        const i = ends.indexOf(Math.min(...ends));
-        const img = li.querySelector('img')!;
-        const shape = Number(img.getAttribute('height')) / Number(img.getAttribute('width')) || 1;
-        columns[i].append(li);
-        ends[i] += Math.max(width * shape, 120) + 8;
-      }
-    };
     const expand = () => {
-      if (!more || more.classList.contains('open')) return;
-      more.classList.add('open');
-      showAll!.parentElement!.remove();
-      // Runs once now, and again whenever the width changes
-      let last = 0;
-      new ResizeObserver(() => {
-        if (gallery.clientWidth !== last) arrange();
-        last = gallery.clientWidth;
-      }).observe(gallery);
-      arrange();
-      last = gallery.clientWidth;
+      extra.forEach((li) => li.classList.remove('extra'));
+      showAll?.parentElement!.remove();
     };
     showAll?.addEventListener('click', () => {
       expand();
-      rest[0].querySelector('button')!.focus({ preventScroll: true });
+      extra[0].querySelector('button')!.focus({ preventScroll: true });
     });
 
     const show = (i: number) => {
@@ -152,7 +113,7 @@ const groups = images.length > FIRST + 6 ? [photos.slice(0, FIRST), photos.slice
     dialog.addEventListener('close', () => {
       page.style.overflow = '';
       // Swiped past the first photos: open the rest, so focus lands on the one just seen
-      if (more?.contains(thumbs[index])) expand();
+      if (thumbs[index].closest('.extra')) expand();
       thumbs[index].focus();
     });
     dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
@@ -176,45 +137,32 @@ const groups = images.length > FIRST + 6 ? [photos.slice(0, FIRST), photos.slice
 </script>
 
 <style>
-  /* Masonry columns keep each tattoo's own proportions instead of cropping to squares. */
-  .masonry {
+  /* An even grid: every photo is the same 3:4 shape, in order from left to right. Other
+     shapes are cropped to fit here; the photo viewer shows the whole photo. */
+  .photos {
     list-style: none;
     margin: 0;
     padding: 0;
-    columns: 2 150px;
-    column-gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(var(--phone), 1fr);
+    gap: 8px;
   }
   @media (min-width: 700px) {
-    .masonry {
-      columns: 3;
+    .photos {
+      grid-template-columns: repeat(var(--tablet), 1fr);
     }
   }
   @media (min-width: 1100px) {
-    .masonry {
-      columns: 4;
+    .photos {
+      grid-template-columns: repeat(var(--desktop), 1fr);
     }
   }
-  .more:not(.open) {
+  .extra {
     display: none;
   }
   .show-all {
     margin: 1.5rem 0 0;
     text-align: center;
-  }
-  .more.open {
-    display: flex;
-    gap: 8px;
-  }
-  .more.open :global(> ul) {
-    flex: 1 1 0;
-    min-width: 0;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  li {
-    break-inside: avoid;
-    margin-bottom: 8px;
   }
   .thumb {
     display: block;
@@ -226,8 +174,8 @@ const groups = images.length > FIRST + 6 ? [photos.slice(0, FIRST), photos.slice
   }
   .thumb img {
     width: 100%;
-    height: auto;
-    min-height: 120px;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
   }
   .thumb:hover img {
     opacity: 0.88;
