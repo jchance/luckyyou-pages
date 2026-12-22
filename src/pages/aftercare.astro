@@ -6,6 +6,11 @@ import Img from '../components/Img.astro';
 import { pageShare } from '../lib/share-pages';
 
 const page = (await getEntry('pages', 'aftercare'))!.data;
+
+// Each tab has its own link, so an artist can text a client the right steps:
+// "Tattoos Without Second Skin - Traditional Healing" -> /aftercare/#without-second-skin
+const slug = (title: string) =>
+  title.split(' - ')[0].toLowerCase().replace(/^tattoos\s+/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 ---
 
 <Base title={page.title} description={page.description} shareImage={await pageShare('aftercare', 'Inside Lucky You Tattoo Emporium in Griffin, GA')}>
@@ -14,10 +19,11 @@ const page = (await getEntry('pages', 'aftercare'))!.data;
   </div>
   <div class="wrap layout">
   <div class="tabs" data-tabs>
-    <div class="tablist" role="tablist">
+    {page.tabs.length > 1 && <h2 class="ask" id="ask">Which bandage did your artist use?</h2>}
+    <div class="tablist" role="tablist" aria-labelledby={page.tabs.length > 1 ? 'ask' : undefined}>
       {
         page.tabs.map((t, i) => (
-          <button type="button" role="tab" id={`tab-${i}`} aria-controls={`panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+          <button type="button" role="tab" id={`tab-${i}`} data-slug={slug(t.title)} aria-controls={`panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
             {t.title}
           </button>
         ))
@@ -58,13 +64,24 @@ const page = (await getEntry('pages', 'aftercare'))!.data;
         document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
       });
     };
+    // Choosing a tab puts it in the address, ready to copy; opening that address picks the tab.
+    const choose = (tab: HTMLButtonElement) => {
+      select(tab);
+      history.replaceState(null, '', `#${tab.dataset.slug}`);
+    };
+    const fromAddress = () => {
+      const tab = tabs.find((t) => `#${t.dataset.slug}` === location.hash);
+      if (tab) select(tab);
+    };
+    fromAddress();
+    window.addEventListener('hashchange', fromAddress);
     tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(t));
+      t.addEventListener('click', () => choose(t));
       t.addEventListener('keydown', (e) => {
         const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
         if (next === null) return;
         const target = tabs[(next + tabs.length) % tabs.length];
-        select(target);
+        choose(target);
         target.focus();
       });
     });
@@ -72,6 +89,10 @@ const page = (await getEntry('pages', 'aftercare'))!.data;
 </script>
 
 <style>
+  .ask {
+    font-size: var(--step-2);
+    margin-bottom: 0.75rem;
+  }
   .tablist {
     display: flex;
     flex-wrap: wrap;
@@ -98,6 +119,28 @@ const page = (await getEntry('pages', 'aftercare'))!.data;
   [role='tab'][aria-selected='true'] {
     border-bottom-color: var(--gold);
     color: var(--gold);
+  }
+  /* On phones the labels wrap, so show them as two buttons */
+  @media (max-width: 700px) {
+    .tablist {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      border-bottom: 0;
+    }
+    [role='tab'] {
+      margin: 0;
+      padding: 0.75rem;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      font-size: 0.95rem;
+      line-height: 1.35;
+      text-align: center;
+    }
+    [role='tab'][aria-selected='true'] {
+      border-color: var(--gold);
+      background: var(--ink-3);
+    }
   }
 
   /* Each tab is a sequence of care steps, numbered and all visible */
