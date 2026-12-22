@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import { loadEnv } from 'vite';
 import sitemap from '@astrojs/sitemap';
 
@@ -54,4 +54,21 @@ const directusRefresh = {
 export default defineConfig({
   site: 'https://luckyyoutattooemporium.com',
   integrations: [directusRefresh, sitemap()],
+  // Served from the site itself. The files come from the @fontsource packages.
+  fonts: [
+    {
+      provider: fontProviders.local(),
+      name: 'Rye',
+      cssVariable: '--font-rye',
+      fallbacks: ['Georgia', 'serif'],
+      options: { variants: [{ weight: 400, style: 'normal', src: ['@fontsource/rye/files/rye-latin-400-normal.woff2'] }] },
+    },
+    {
+      provider: fontProviders.local(),
+      name: 'Manrope',
+      cssVariable: '--font-manrope',
+      fallbacks: ['system-ui', 'sans-serif'],
+      options: { variants: [{ weight: '200 800', style: 'normal', src: ['@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2'] }] },
+    },
+  ],
 });

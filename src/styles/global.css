@@ -12,8 +12,8 @@
   --red: #a1302a;
   --rule: rgba(201, 164, 76, 0.35);
 
-  --display: 'Rye', 'Hepta Slab', Georgia, serif;
-  --sans: 'Manrope', system-ui, sans-serif;
+  --display: var(--font-rye);
+  --sans: var(--font-manrope);
 
   /* Type scale (1.25) */
   --step--1: 0.8rem;

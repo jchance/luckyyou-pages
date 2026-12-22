@@ -72,10 +72,10 @@ const jsonLd = {
     </div>
     <ul class="wall" aria-label="Recent work by our artists">
       {
-        wall.map(({ src, artist }) => (
+        wall.map(({ src, artist }, i) => (
           <li>
             <a href={url(`/artists/${artist.id}/`)}>
-              <Img src={src} alt={`Tattoo by ${artist.data.short_name}`} sizes="(min-width: 960px) 160px, 33vw" loading="eager" />
+              <Img src={src} alt={`Tattoo by ${artist.data.short_name}`} sizes="(min-width: 960px) 160px, 33vw" loading={i < 6 ? 'eager' : 'lazy'} />
               <span>{artist.data.short_name}</span>
             </a>
           </li>
