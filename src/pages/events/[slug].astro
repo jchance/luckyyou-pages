@@ -3,6 +3,7 @@ import { getCollection, getEntry, render } from 'astro:content';
 import Img from '../../components/Img.astro';
 import Base from '../../layouts/Base.astro';
 import { url, absolute } from '../../lib/url';
+import { postalAddress } from '../../lib/business';
 import { endsAt, formatDay, formatTime, isAllDay, toIsoWithOffset } from '../../lib/events';
 
 export async function getStaticPaths() {
@@ -22,8 +23,6 @@ const ended = endsAt(event) < new Date();
 const description = e.summary ?? `${e.title} at ${site.name}, ${formatDay(event)}.`;
 
 // Event markup so search engines can show the date, place, and flyer.
-const [locality, rest = ''] = site.address_line2.split(',').map((s) => s.trim());
-const [region, postalCode] = rest.split(/\s+/);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Event',
@@ -38,14 +37,7 @@ const jsonLd = {
     ? {
         '@type': 'Place',
         name: site.name,
-        address: {
-          '@type': 'PostalAddress',
-          streetAddress: site.address_line1,
-          addressLocality: locality,
-          addressRegion: region,
-          postalCode,
-          addressCountry: 'US',
-        },
+        address: postalAddress(site),
       }
     : { '@type': 'Place', name: e.location, address: e.location },
   organizer: { '@type': 'Organization', name: site.name, url: absolute('/', Astro.site) },

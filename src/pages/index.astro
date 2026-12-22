@@ -5,8 +5,10 @@ import Img from '../components/Img.astro';
 import Base from '../layouts/Base.astro';
 import EventCard from '../components/EventCard.astro';
 import Social from '../components/Social.astro';
-import { url, styleList } from '../lib/url';
+import { url, absolute, styleList } from '../lib/url';
 import { getEvents } from '../lib/events';
+import { openRow, openingHours, postalAddress } from '../lib/business';
+import { pageShare } from '../lib/share-pages';
 
 const page = (await getEntry('pages', 'home'))!.data;
 const site = (await getEntry('settings', 'site'))!.data;
@@ -22,12 +24,41 @@ const wall = Array.from({ length: rounds }, (_, round) =>
     .filter((a) => a.data.gallery[round])
     .map((a) => ({ src: a.data.gallery[round], artist: a })),
 ).flat().slice(0, wallSize);
+
+const open = openRow(site);
+
+// Business details for search engines: what feeds the shop's listing in local results.
+const [latitude, longitude] = (site.map_location ?? '').split(',').map((n) => parseFloat(n));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TattooParlor',
+  '@id': absolute('/#shop', Astro.site),
+  name: site.name,
+  description: site.description,
+  url: absolute('/', Astro.site),
+  logo: absolute('/images/site/logo.png', Astro.site),
+  image: absolute(page.gallery[0] ?? '/images/site/og-image.jpg', Astro.site),
+  telephone: site.phone,
+  email: site.email,
+  address: postalAddress(site),
+  ...(Number.isFinite(latitude) && Number.isFinite(longitude) && { geo: { '@type': 'GeoCoordinates', latitude, longitude } }),
+  openingHoursSpecification: openingHours(site),
+  sameAs: [site.instagram, site.facebook, site.tiktok].filter(Boolean),
+  employee: artists.map((a) => ({
+    '@type': 'Person',
+    name: a.data.name,
+    jobTitle: a.data.role,
+    url: absolute(`/artists/${a.id}/`, Astro.site),
+  })),
+};
 ---
 
-<Base title={page.title} description={page.description}>
+<Base title={page.title} description={page.description} shareImage={await pageShare('home', `Tattoos by the artists at ${site.name}`)}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
   <section class="hero wrap">
     <div class="pitch">
-      <h1>{page.heading}</h1>
+      {/* Keep words like "award-winning" on one line */}
+      <h1>{page.heading?.split(' ').map((word) => <>{word.includes('-') ? <span class="whole">{word}</span> : word}{' '}</>)}</h1>
       <p class="intro">{page.intro}</p>
       {page.award && <p class="award"><span>{page.award}</span></p>}
       <div class="ctas">
@@ -96,7 +127,7 @@ const wall = Array.from({ length: rounds }, (_, round) =>
         <div class="wrap shop-grid">
           <div class="shop-copy">
             <h2 id="shop-title">Downtown Griffin</h2>
-            <p>Find us at {site.address_line1} in downtown Griffin, open {site.hours[0]?.days.toLowerCase()}.</p>
+            <p>Find us at {site.address_line1} in downtown Griffin{open && `, open ${open.days}, ${open.time}`}.</p>
             <a class="btn btn-line" href={url('/shop/')}>Look inside the shop</a>
           </div>
           {page.gallery.map((src, i) => (
@@ -153,6 +184,9 @@ const wall = Array.from({ length: rounds }, (_, round) =>
     font-size: clamp(2.1rem, 3.6vw, 3.1rem);
     max-width: 17ch;
     text-wrap: balance;
+  }
+  .whole {
+    white-space: nowrap;
   }
   .intro {
     font-size: var(--step-1);
@@ -220,6 +254,44 @@ const wall = Array.from({ length: rounds }, (_, round) =>
   .wall a:focus-visible span {
     background: var(--gold);
     color: var(--ink);
+  }
+
+  /* Phones: a compact pitch, so the tattoos show without scrolling. The social links are
+     in the footer of every page, so they're left out here. */
+  @media (max-width: 600px) {
+    .hero {
+      gap: 1.25rem;
+      padding-top: 1.25rem;
+    }
+    h1 {
+      font-size: 1.6rem;
+      max-width: none;
+    }
+    .intro {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      max-width: none;
+      margin-bottom: 0.75rem;
+    }
+    .award {
+      margin: 0 0 1rem;
+    }
+    .award span {
+      padding: 0.35rem 1.25rem;
+      font-size: 0.8rem;
+    }
+    .ctas {
+      gap: 0.5rem;
+    }
+    .ctas .btn {
+      flex: 1 1 auto;
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+    }
+    .follow {
+      display: none;
+    }
   }
 
   @media (min-width: 960px) {

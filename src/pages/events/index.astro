@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import EventCard from '../../components/EventCard.astro';
 import Social from '../../components/Social.astro';
 import { getEvents } from '../../lib/events';
+import { pageShare } from '../../lib/share-pages';
 
 const entry = (await getEntry('pages', 'events'))!;
 const page = entry.data;
@@ -13,7 +14,7 @@ const { upcoming, past } = await getEvents();
 const recentPast = past.slice(0, 12);
 ---
 
-<Base title={page.title} description={page.description}>
+<Base title={page.title} description={page.description} shareImage={await pageShare('events', 'Events at Lucky You Tattoo Emporium')}>
   <div class="wrap page-head">
     <h1>{page.heading ?? page.title}</h1>
     {page.intro && <p>{page.intro}</p>}

@@ -1,8 +1,7 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import sharp from 'sharp';
+import { loadImage } from '../../../lib/share';
 
 // A 1200x630 link preview image for each event with a flyer: the whole flyer, centered
 // on a blurred, darkened copy of itself, so portrait flyers aren't cropped in Slack or texts.
@@ -18,10 +17,7 @@ const H = 630;
 export const GET: APIRoute = async ({ props }) => {
   const event = (props as { event: CollectionEntry<'events'> }).event;
   const src = event.data.image!;
-  // The dev server links flyers straight to Directus; a real build saves them in public/
-  const flyer = /^https?:/.test(src)
-    ? Buffer.from(await (await fetch(src)).arrayBuffer())
-    : await readFile(join(process.cwd(), 'public', src));
+  const flyer = await loadImage(src);
 
   const background = await sharp(flyer)
     .resize(W, H, { fit: 'cover' })

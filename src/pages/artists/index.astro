@@ -6,11 +6,12 @@ import Base from '../../layouts/Base.astro';
 import { url, styleList } from '../../lib/url';
 import { isVenue } from '../../lib/socials';
 import VenueIcon from '../../components/VenueIcon.astro';
+import { pageShare } from '../../lib/share-pages';
 
 const artists = listed(await getCollection('artists')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Base title="Artists" description="Meet the tattoo artists at Lucky You Tattoo Emporium in Griffin, GA, and see their work.">
+<Base title="Artists" description="Meet the tattoo artists at Lucky You Tattoo Emporium in Griffin, GA, and see their work." shareImage={await pageShare('artists', 'The artists at Lucky You Tattoo Emporium')}>
   <div class="wrap page-head">
     <h1>Meet the artists</h1>
     <p>Pick an artist to see their work and book with them.</p>

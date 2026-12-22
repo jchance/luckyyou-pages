@@ -38,15 +38,22 @@ const jsonLd = {
   jobTitle: a.role,
   image: absolute(a.portrait ?? a.photo, Astro.site),
   url: absolute(`/artists/${artist.id}/`, Astro.site),
-  worksFor: { '@type': 'TattooParlor', name: site.name, url: absolute('/', Astro.site) },
+  worksFor: { '@type': 'TattooParlor', '@id': absolute('/#shop', Astro.site), name: site.name, url: absolute('/', Astro.site) },
   sameAs: [...a.links, ...(a.booking_url ? [a.booking_url] : [])],
 };
+
+// Search results cut descriptions off at about 160 characters, so the last sentence only
+// goes in when it fits.
+const about = `${a.name}, ${a.role.toLowerCase()} in Griffin, GA.${a.styles.length ? ` ${styleList(a.styles)}.` : ''}`;
+const invite = `${about} See their work and book an appointment.`;
+const description = invite.length <= 160 ? invite : about;
 ---
 
 <Base
   draft={a.draft}
-  title={a.short_name}
-  description={`${a.name}, ${a.role.toLowerCase()} at Lucky You Tattoo Emporium in Griffin, GA${a.styles.length ? `, specializing in ${styleList(a.styles).toLowerCase()}` : ''}. See their work and book an appointment.`}
+  title={`${a.name}, tattoo artist in Griffin, GA`}
+  description={description}
+  shareImage={{ src: `/artists/${artist.id}/share.jpg`, alt: `${a.name} beside tattoos from their gallery` }}
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 

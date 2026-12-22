@@ -2,6 +2,7 @@
 import { getEntry } from 'astro:content';
 import Social from './Social.astro';
 import Clover from './Clover.astro';
+import { isClosed } from '../lib/business';
 
 const site = (await getEntry('settings', 'site'))!.data;
 const tel = 'tel:' + site.phone.replace(/[^\d+]/g, '');
@@ -28,7 +29,7 @@ const directions = 'https://www.google.com/maps/dir/?api=1&destination=' + encod
         <dl class="hours">
           {
             site.hours.map((h) => (
-              <div class:list={{ closed: h.time.toLowerCase() === 'closed' }}>
+              <div class:list={{ closed: isClosed(h.time) }}>
                 <dt>{h.days}</dt>
                 <dd>{h.time}</dd>
               </div>

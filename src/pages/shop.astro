@@ -3,13 +3,14 @@ import { getEntry } from 'astro:content';
 import Img from '../components/Img.astro';
 import Base from '../layouts/Base.astro';
 import Gallery from '../components/Gallery.astro';
+import { pageShare } from '../lib/share-pages';
 
 const page = (await getEntry('pages', 'shop'))!.data;
 // With Shop life photos, the page shows two sections; without them, one gallery as before
 const life = page.life_gallery;
 ---
 
-<Base title={page.title} description={page.description}>
+<Base title={page.title} description={page.description} shareImage={await pageShare('shop', 'Photos of Lucky You Tattoo Emporium in Griffin, GA')}>
   <section class="wrap head">
     <div>
       <h1>{page.heading ?? page.title}</h1>

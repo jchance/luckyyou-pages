@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import { loadEnv } from 'vite';
+import sitemap from '@astrojs/sitemap';
 
 const env = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '');
 
@@ -52,5 +53,5 @@ const directusRefresh = {
 // Served by Cloudflare Workers (see wrangler.jsonc) from the domain root.
 export default defineConfig({
   site: 'https://luckyyoutattooemporium.com',
-  integrations: [directusRefresh],
+  integrations: [directusRefresh, sitemap()],
 });

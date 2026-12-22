@@ -3,11 +3,12 @@ import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { md } from '../lib/url';
 import Img from '../components/Img.astro';
+import { pageShare } from '../lib/share-pages';
 
 const page = (await getEntry('pages', 'aftercare'))!.data;
 ---
 
-<Base title={page.title} description={page.description}>
+<Base title={page.title} description={page.description} shareImage={await pageShare('aftercare', 'Inside Lucky You Tattoo Emporium in Griffin, GA')}>
   <div class="wrap page-head">
     <h1>{page.heading}</h1>
   </div>
