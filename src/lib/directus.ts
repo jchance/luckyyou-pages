@@ -63,7 +63,9 @@ function download(f: NonNullable<DFile>, sitePath: string) {
         const changed = new Date(f.modified_on ?? f.uploaded_on ?? 0).getTime();
         const have = await stat(dest).catch(() => null);
         if (have && have.mtimeMs >= changed) return;
-        const res = await fetch(`${DIRECTUS_URL}/assets/${f.id}`, { headers: TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {} });
+        // Cloudflare caches these addresses for 30 days, and a replaced photo keeps its id.
+        // The change time gives each version its own address, so a build never gets the old one.
+        const res = await fetch(`${DIRECTUS_URL}/assets/${f.id}?v=${changed}`, { headers: TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {} });
         if (!res.ok) throw new Error(`Directus file ${f.id} -> ${res.status}`);
         await mkdir(dirname(dest), { recursive: true });
         await writeFile(dest, new Uint8Array(await res.arrayBuffer()));

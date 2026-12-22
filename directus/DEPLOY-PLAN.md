@@ -78,7 +78,7 @@ The `luckyyou-rebuild` extension calls the Workers Builds deploy hook (`DEPLOY_H
 
 A second hook, `nightly-rebuild`, is called by `.github/workflows/nightly-rebuild.yml` at 05:15 UTC so ended events move to Past events.
 
-The admin's photo previews come from `cms.luckyyoutattooemporium.com/assets/`. Each request would otherwise travel from Cloudflare's US edge to the server in Finland (about 0.5 seconds), so a Cloudflare cache rule on the zone caches `/assets/*` on that host, following Directus's own `public, max-age=30 days` header. A cached preview loads in about 0.1 seconds. This is safe because every file in the library can be read without signing in. If private files are ever added, remove the rule first. Everything else on that host (the admin, saves, sign-in) isn't cached.
+The admin's photo previews come from `cms.luckyyoutattooemporium.com/assets/`. Each request would otherwise travel from Cloudflare's US edge to the server in Finland (about 0.5 seconds), so a Cloudflare cache rule on the zone caches `/assets/*` on that host, following Directus's own `public, max-age=30 days` header. A cached preview loads in about 0.1 seconds. A replaced photo keeps its id, so builds add the file's change time to the address (`?v=`, in `src/lib/directus.ts`), as the admin's previews do. Without it, a build could get the old photo from the cache for up to 30 days. This is safe because every file in the library can be read without signing in. If private files are ever added, remove the rule first. Everything else on that host (the admin, saves, sign-in) isn't cached.
 
 ## Shop page photos
 
