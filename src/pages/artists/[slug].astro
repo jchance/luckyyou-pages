@@ -101,7 +101,7 @@ const description = invite.length <= 160 ? invite : about;
   </section>
 
   <section class="work wrap" aria-label={`${a.short_name}'s work`}>
-    <Gallery images={a.gallery} label={a.short_name} alt={`Work by ${a.short_name}`} />
+    <Gallery images={a.gallery} label={a.short_name} alt={`Work by ${a.short_name}`} book={{ href: booking, label: `Book with ${a.short_name}` }} />
   </section>
 
   {

@@ -1,0 +1,8 @@
+# Files whose address changes whenever they do, so browsers never need to check them again:
+# built styles, scripts and fonts, and Directus photos (src/lib/directus.ts adds a version).
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/images/cms/*
+  Cache-Control: public, max-age=31536000, immutable
+/thumbs/:width/images/cms/*
+  Cache-Control: public, max-age=31536000, immutable

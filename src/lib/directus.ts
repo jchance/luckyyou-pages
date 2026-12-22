@@ -22,13 +22,16 @@ type Gallery = { sort: number | null; directus_files_id: DFile }[] | null;
 
 // ---------- images ----------
 // The dev server links straight to Directus, so previews show new photos at once.
-// A real build saves every image it uses into public/images/cms/<file id>/, so the site
+// A real build saves every image it uses into public/images/cms/<file id>-<version>/, so the site
 // serves its own copies (with the usual smaller WebP versions from src/lib/images.ts) and
 // keeps working when Directus is down. Directus is only needed while building.
 
 const DOWNLOAD = !import.meta.env.DEV;
 const CMS_DIR = '/images/cms';
 const EXT: Record<string, string> = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif', 'image/svg+xml': '.svg' };
+
+/** When a file last changed, in milliseconds. Replacing a photo keeps its id but changes this. */
+const changedAt = (f: NonNullable<DFile>) => new Date(f.modified_on ?? f.uploaded_on ?? 0).getTime();
 
 /** "Sam's flash sheet (1).JPG" -> "sams-flash-sheet-1.jpg", with an extension matching the file type */
 function safeName(f: NonNullable<DFile>) {
@@ -60,7 +63,7 @@ function download(f: NonNullable<DFile>, sitePath: string) {
       f.id,
       limited(async () => {
         const dest = join(process.cwd(), 'public', sitePath);
-        const changed = new Date(f.modified_on ?? f.uploaded_on ?? 0).getTime();
+        const changed = changedAt(f);
         const have = await stat(dest).catch(() => null);
         if (have && have.mtimeMs >= changed) return;
         // Cloudflare caches these addresses for 30 days, and a replaced photo keeps its id.
@@ -81,7 +84,9 @@ const downloaded = () => Promise.all(downloads.values());
 function asset(f: DFile) {
   if (!f) return undefined;
   if (!DOWNLOAD) return `${DIRECTUS_URL}/assets/${f.id}/${encodeURIComponent(f.filename_download)}`;
-  const sitePath = `${CMS_DIR}/${f.id}/${safeName(f)}`;
+  // The change time in the address lets browsers keep photos for good (public/_headers):
+  // a replaced photo gets a new address.
+  const sitePath = `${CMS_DIR}/${f.id}-${changedAt(f).toString(36)}/${safeName(f)}`;
   download(f, sitePath);
   return sitePath;
 }

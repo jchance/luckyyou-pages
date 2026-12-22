@@ -72,7 +72,7 @@ The admin login and the site's read-only login work. The five artist and owner l
 
 ## Images and rebuilds
 
-A real build saves every image it uses from Directus into `public/images/cms/<file id>/` (`src/lib/directus.ts`), and the site makes its usual smaller WebP copies from those. Cloudflare serves them all, so visitors never reach the server, and the site keeps its photos when the server is down. The dev server still links straight to Directus, so previews show new photos at once.
+A real build saves every image it uses from Directus into `public/images/cms/<file id>-<version>/` (`src/lib/directus.ts`), and the site makes its usual smaller WebP copies from those. Cloudflare serves them all, so visitors never reach the server, and the site keeps its photos when the server is down. The version changes when a photo is replaced, so browsers can keep each address for a year (`public/_headers`). The dev server still links straight to Directus, so previews show new photos at once.
 
 The `luckyyou-rebuild` extension calls the Workers Builds deploy hook (`DEPLOY_HOOK_URL`) once nothing has changed for two minutes, so five quick edits start one build. Edits to a draft artist or event don't start a build. Publishing, unpublishing, deleting, page and shop info edits, and replacing a photo do. The "Website rebuild started" line in the Directus log shows each one, and the build shows in Cloudflare as started by the `directus-save` hook.
 

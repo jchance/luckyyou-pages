@@ -9,6 +9,8 @@ import { isDirectusAsset, directusImageSize, directusThumb } from './directus';
 // under public/images/cms. The originals stay untouched.
 
 export const THUMB_WIDTHS = [400, 800] as const;
+/** The photo viewer's size. Wider originals get a copy this wide; the rest are used as they are. */
+export const VIEWER_WIDTH = 1600;
 const PUBLIC = join(process.cwd(), 'public');
 const RASTER = /\.(jpe?g|png|webp)$/i;
 
@@ -42,6 +44,17 @@ export function imageSize(src: string) {
     );
   }
   return sizeCache.get(src)!;
+}
+
+/** The address of the copy the photo viewer opens */
+export async function viewerSrc(src: string) {
+  if (isDirectusAsset(src)) {
+    const { width } = await directusImageSize(src);
+    return width > VIEWER_WIDTH ? directusThumb(src, VIEWER_WIDTH) : src;
+  }
+  if (!RASTER.test(src)) return url(src);
+  const { width } = await imageSize(src);
+  return url(width > VIEWER_WIDTH ? thumbPath(src, VIEWER_WIDTH) : src);
 }
 
 /** src, srcset, and intrinsic size for an <img>. Non-raster images (SVG) pass through. */

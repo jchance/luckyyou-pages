@@ -1,6 +1,9 @@
 ---
 import { url } from '../lib/url';
 import Img from './Img.astro';
+import VenueIcon from './VenueIcon.astro';
+import { viewerSrc } from '../lib/images';
+import { isVenue } from '../lib/socials';
 
 interface Props {
   images: string[];
@@ -8,32 +11,64 @@ interface Props {
   label: string;
   /** Alt text pattern for each image. */
   alt?: string;
+  /** A booking button for the photo viewer */
+  book?: { href: string; label: string };
 }
-const { images, label, alt = `${label}` } = Astro.props;
+const { images, label, alt = `${label}`, book } = Astro.props;
+const external = book && /^https?:/.test(book.href);
+
+// Long galleries start with the first 24 photos. The rest are a second list, so the photos
+// already on screen don't move when it opens. A handful more than 24 just shows them all.
+const FIRST = 24;
+const photos = await Promise.all(images.map(async (src, i) => ({ src, i, full: await viewerSrc(src) })));
+const groups = images.length > FIRST + 6 ? [photos.slice(0, FIRST), photos.slice(FIRST)] : [photos];
 ---
 
 <div class="gallery" data-gallery data-alt={alt}>
+  {groups.map((group, g) => (
+  <div class:list={{ more: g > 0 }} data-more={g > 0 || undefined}>
   <ul class="masonry">
     {
-      images.map((src, i) => (
+      group.map(({ src, i, full }) => (
         <li>
-          <button type="button" class="thumb" data-index={i} data-full={url(src)} aria-label={`View larger: ${alt}, ${i + 1} of ${images.length}`}>
+          <button type="button" class="thumb" data-full={full} aria-label={`View larger: ${alt}, ${i + 1} of ${images.length}`}>
             <Img src={src} alt="" sizes="(min-width: 1100px) 290px, (min-width: 700px) 33vw, 50vw" loading={i < 6 ? 'eager' : 'lazy'} />
           </button>
         </li>
       ))
     }
   </ul>
+  </div>
+  ))}
+  {groups.length > 1 && (
+    <p class="show-all">
+      <button type="button" class="btn btn-line" data-show-all>Show all {images.length} photos</button>
+    </p>
+  )}
   <dialog class="lightbox" aria-label={`${label}: enlarged image`}>
     <figure>
       <img alt="" />
-      <figcaption aria-live="polite"></figcaption>
+      <div class="foot">
+        <figcaption aria-live="polite"></figcaption>
+        {book && (
+          <a class="btn btn-gold" href={url(book.href)} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+            {isVenue(book.href) && <VenueIcon />}
+            {book.label}
+          </a>
+        )}
+      </div>
     </figure>
     <button type="button" class="close" aria-label="Close">×</button>
     <button type="button" class="prev" aria-label="Previous image">‹</button>
     <button type="button" class="next" aria-label="Next image">›</button>
   </dialog>
 </div>
+<noscript>
+  <style is:inline>
+    .more { display: block !important; }
+    .show-all { display: none; }
+  </style>
+</noscript>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
@@ -41,20 +76,85 @@ const { images, label, alt = `${label}` } = Astro.props;
     const dialog = gallery.querySelector('dialog')!;
     const big = dialog.querySelector('img')!;
     const caption = dialog.querySelector('figcaption')!;
+    const page = document.documentElement;
     let index = 0;
+    const at = (i: number) => (i + thumbs.length) % thumbs.length;
+
+    const more = gallery.querySelector<HTMLElement>('[data-more]');
+    const showAll = gallery.querySelector<HTMLButtonElement>('[data-show-all]');
+    const rest = more ? [...more.querySelectorAll('li')] : [];
+    // Carry the first photos' columns on down: each photo goes under whichever column is
+    // shortest, so there's no gap where the two sets meet.
+    const arrange = () => {
+      const bottoms = new Map<number, number>();
+      let width = 0;
+      gallery.querySelectorAll<HTMLElement>('.masonry > li').forEach((li) => {
+        if (rest.includes(li as HTMLLIElement)) return;
+        const box = li.getBoundingClientRect();
+        width = box.width;
+        const left = Math.round(box.left);
+        bottoms.set(left, Math.max(bottoms.get(left) ?? -Infinity, box.bottom + 8));
+      });
+      const ends = [...bottoms].sort((a, b) => a[0] - b[0]).map(([, bottom]) => bottom);
+      const columns = ends.map(() => document.createElement('ul'));
+      more!.replaceChildren(...columns);
+      const top = more!.getBoundingClientRect().top;
+      columns.forEach((ul, i) => (ul.style.marginTop = `${ends[i] - top}px`));
+      for (const li of rest) {
+        const i = ends.indexOf(Math.min(...ends));
+        const img = li.querySelector('img')!;
+        const shape = Number(img.getAttribute('height')) / Number(img.getAttribute('width')) || 1;
+        columns[i].append(li);
+        ends[i] += Math.max(width * shape, 120) + 8;
+      }
+    };
+    const expand = () => {
+      if (!more || more.classList.contains('open')) return;
+      more.classList.add('open');
+      showAll!.parentElement!.remove();
+      // Runs once now, and again whenever the width changes
+      let last = 0;
+      new ResizeObserver(() => {
+        if (gallery.clientWidth !== last) arrange();
+        last = gallery.clientWidth;
+      }).observe(gallery);
+      arrange();
+      last = gallery.clientWidth;
+    };
+    showAll?.addEventListener('click', () => {
+      expand();
+      rest[0].querySelector('button')!.focus({ preventScroll: true });
+    });
+
     const show = (i: number) => {
-      index = (i + thumbs.length) % thumbs.length;
+      index = at(i);
+      const shown = index;
+      // Dim the last photo until this one is ready, so a swipe always shows something happened
+      big.classList.add('loading');
       big.src = thumbs[index].dataset.full!;
+      big.decode().catch(() => {}).then(() => {
+        if (shown !== index) return;
+        big.classList.remove('loading');
+        // Have the photos on either side ready
+        for (const n of [index + 1, index - 1]) new Image().src = thumbs[at(n)].dataset.full!;
+      });
       big.alt = `${gallery.dataset.alt}, ${index + 1} of ${thumbs.length}`;
       caption.textContent = `${index + 1} of ${thumbs.length}`;
     };
     thumbs.forEach((t, i) =>
       t.addEventListener('click', () => {
+        big.removeAttribute('src');
         show(i);
         dialog.showModal();
+        page.style.overflow = 'hidden';
       }),
     );
-    dialog.addEventListener('close', () => thumbs[index].focus());
+    dialog.addEventListener('close', () => {
+      page.style.overflow = '';
+      // Swiped past the first photos: open the rest, so focus lands on the one just seen
+      if (more?.contains(thumbs[index])) expand();
+      thumbs[index].focus();
+    });
     dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
     dialog.querySelector('.prev')!.addEventListener('click', () => show(index - 1));
     dialog.querySelector('.next')!.addEventListener('click', () => show(index + 1));
@@ -94,7 +194,25 @@ const { images, label, alt = `${label}` } = Astro.props;
       columns: 4;
     }
   }
-  .masonry li {
+  .more:not(.open) {
+    display: none;
+  }
+  .show-all {
+    margin: 1.5rem 0 0;
+    text-align: center;
+  }
+  .more.open {
+    display: flex;
+    gap: 8px;
+  }
+  .more.open :global(> ul) {
+    flex: 1 1 0;
+    min-width: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
     break-inside: avoid;
     margin-bottom: 8px;
   }
@@ -142,12 +260,23 @@ const { images, label, alt = `${label}` } = Astro.props;
     height: 100%;
     min-height: 0;
     object-fit: contain;
+    transition: opacity 0.12s;
+  }
+  figure img.loading {
+    opacity: 0.2;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 1.25rem;
+    min-height: 3rem;
+    padding-top: 0.75rem;
   }
   figcaption {
-    text-align: center;
     font-size: var(--step--1);
     color: var(--bone-dim);
-    padding-top: 0.75rem;
   }
   .lightbox button {
     position: absolute;
@@ -183,6 +312,11 @@ const { images, label, alt = `${label}` } = Astro.props;
   @media (max-width: 600px) {
     figure {
       padding: 3.5rem 0.5rem 1rem;
+    }
+    .foot {
+      flex-direction: column;
+      /* Clear of the arrows in the corners */
+      padding-inline: 3.25rem;
     }
     .prev,
     .next {
